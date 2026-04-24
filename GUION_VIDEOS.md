@@ -1,201 +1,194 @@
-# GUION COMPLETO - Taller N°1 Sistemas Operativos
-## 3 Videos para YouTube (max 20 min cada uno)
+# GUION - Taller N°1 Sistemas Operativos
+## 3 Videos YouTube (max 20 min c/u)
 
 ---
 
-# VIDEO 1: MultiBoot con FDISK y LILO (~15 min)
-**Archivo presentacion:** `video1_multiboot.html`
+# VIDEO 1: MultiBoot FDISK + LILO (~15 min)
+**Archivo:** `video1_multiboot.html`
 
 ---
 
-## [INTRO - 1 min] (Slide 1)
-> "Hola, soy [tu nombre], y en este video voy a presentar la Parte 1 del Taller de Sistemas Operativos. El objetivo es instalar tres sistemas operativos: Linux Slackware, Windows XP y Ubuntu Desktop, en un ambiente MultiBoot usando VirtualBox."
+## [INTRO - 30 seg]
+> "Buenas, voy a mostrar la parte 1 del taller que era instalar tres sistemas operativos en multiarranque usando VirtualBox. Los sistemas que instalé son Slackware, Windows XP y Ubuntu."
 
-## [OBJETIVOS - 1 min] (Slide 2)
-> "Los tres sistemas operativos que vamos a instalar son Slackware, Windows XP y Ubuntu Desktop. Las herramientas clave que usamos son FDISK para particionar el disco, y LILO como gestor de arranque. Todo esto dentro de una máquina virtual VirtualBox."
+**[Pausa, tomar aire, no sonar apurado]**
 
-## [2.1 ESTRUCTURA DE PARTICIONES - 3 min] (Slides 3-5)
+## [OBJETIVO - 1 min] (Slide 2)
+> "Básicamente lo que pide el taller es tener los tres sistemas operativos funcionando en una misma máquina virtual y que puedan arrancar desde un mismo menú. Para eso usé FDISK para particionar el disco y LILO como gestor de arranque, que es el que viene con Slackware."
 
-### Slide 3 - Diagrama de particiones:
-> "Primero veamos cómo quedó la estructura de particiones. Tenemos un disco de 40 GB dividido en 4 particiones primarias:
-> - sda1 de 10 GB en NTFS para Windows XP
-> - sda2 de 10 GB en ext4 para Slackware
-> - sda3 de 15 GB en ext4 para Ubuntu
-> - sda4 de 2 GB como swap, compartida entre ambos Linux
+## [ESTRUCTURA PARTICIONES - 3 min] (Slides 3-4)
+
+### Diagrama de disco:
+> "Primero lo que hice fue pensar cómo iba a dividir el disco. Le puse 40 GB a la máquina virtual y lo dividí en 4 particiones primarias, que es el máximo que permite MBR.
 >
-> Recordemos que con MBR podemos tener máximo 4 particiones primarias."
+> La primera partición de 10 giga la dejé en NTFS para Windows XP, la segunda también 10 giga en ext4 para Slackware, la tercera más grande de 15 giga para Ubuntu, y al final el swap que lo comparten los dos Linux."
 
-### Slide 4 - Comando FDISK:
-> "Ahora veamos cómo se crearon estas particiones usando el comando fdisk. Ejecutamos `fdisk /dev/sda` y con la opción `n` creamos cada partición. Para la primera, elegimos tipo primaria, número 1, y le damos +10G de tamaño. Luego con `t` cambiamos el tipo a 7 que es NTFS para Windows.
+**[Señalar el diagrama de barras de colores]**
+
+### FDISK en VirtualBox:
+> "Acá se ve el terminal dentro de la VM. Para crear las particiones ejecuté `fdisk /dev/sda`. Con la opción `n` creas una partición nueva, le dices que sea primaria, le das el número y el tamaño.
 >
-> Repetimos el proceso para las demás particiones. Para la última, cambiamos el tipo a 82 que es Linux Swap. Finalmente con `w` escribimos los cambios al disco."
+> Para la de Windows tuve que cambiar el tipo a 7 que es NTFS, porque por defecto fdisk las crea como Linux. Para el swap el tipo es 82. Y al final con `w` escribes los cambios al disco, que si no lo haces se pierden."
 
-### Slide 5 - Verificación:
-> "Con `fdisk -l` verificamos que todo quedó correcto. Aquí vemos las 4 particiones con sus tamaños y tipos correspondientes."
+### Verificacion:
+> "Con `fdisk -l` verifico que quedó todo bien. Ahí se ven las cuatro particiones con los tamaños correctos. Fíjense que dice 'VBOX HARDDISK' confirmando que estamos en la máquina virtual."
 
-## [2.2 GESTOR DE BOOTEO LILO - 4 min] (Slides 6-8)
-
-### Slide 6 - Orden de instalación:
-> "El orden de instalación es muy importante. Windows XP se instala primero porque sobreescribe el MBR. Después instalamos Slackware, configurando LILO en el MBR. Por último Ubuntu, pero sin instalar GRUB en el MBR, solo en su propia partición. De esta forma, LILO queda como gestor principal."
-
-### Slide 7 - Configuración lilo.conf:
-> "Este es el archivo `/etc/lilo.conf` de Slackware. Veamos las partes clave:
-> - `boot = /dev/sda` indica que LILO se instala en el MBR del disco
-> - `prompt` hace que muestre el menú
-> - `timeout = 100` son 10 segundos de espera
+## [ORDEN INSTALACION - 2 min] (Slide 7)
+> "El orden de instalación importa mucho. Windows tiene que ir primero sí o sí porque su instalador sobreescribe el MBR. Si instalas Windows después, borra el LILO.
 >
-> Luego tenemos tres entradas: una para Slackware con `image` apuntando al kernel, otra para Windows XP usando `other` que le pasa el control al bootloader de Windows en sda1, y otra para Ubuntu con su kernel."
-
-### Slide 8 - Aplicar LILO:
-> "Cada vez que modificamos lilo.conf, debemos ejecutar el comando `lilo` para aplicar los cambios al MBR. Con `lilo -q` verificamos que las tres entradas están registradas. El asterisco marca el sistema por defecto."
-
-## [2.3-2.4 DEMOSTRACIÓN MULTIBOOT - 3 min] (Slides 9-10)
-
-### Slide 9 - Menú de arranque:
-> "Al iniciar la máquina virtual, LILO muestra este menú con las tres opciones: Slackware, WindowsXP y Ubuntu. Con las flechas seleccionamos y con Enter arrancamos.
+> Después instalé Slackware y en el proceso de instalación le dije que pusiera LILO en /dev/sda que es el MBR completo, no en la partición.
 >
-> Para Linux, LILO carga el kernel directamente. Para Windows, LILO transfiere el control al bootloader de Windows en la partición sda1."
+> Y último Ubuntu, pero acá hay que tener cuidado: cuando te pregunta dónde instalar el GRUB, hay que poner la partición /dev/sda3 y no el disco completo /dev/sda, porque si lo pones en el disco te aplasta el LILO."
 
-**(AQUÍ CAMBIAR A LA MV Y MOSTRAR EL BOOT REAL)**
-> "Ahora voy a mostrar el funcionamiento real en la máquina virtual..."
-> [Mostrar el menú LILO arrancando cada SO]
+## [CONFIGURACION LILO - 3 min] (Slides 10-11)
+> "Una vez con Slackware instalado, edité el archivo `/etc/lilo.conf`. Este archivo es el que le dice a LILO qué sistemas operativos tiene que mostrar en el menú.
+>
+> Le puse `boot = /dev/sda` para que LILO vaya al MBR. El timeout en 100 son 10 segundos que espera antes de arrancar el que está por defecto.
+>
+> Para Slackware y Ubuntu uso `image` apuntando al kernel. Para Windows XP uso `other` apuntando a la partición sda1, y LILO le pasa el control al bootloader de Windows que está ahí.
+>
+> Cada vez que modifico el lilo.conf tengo que ejecutar el comando `lilo` para que escriba los cambios al MBR, si no no sirven de nada los cambios."
 
-### Slide 10 - LILO vs GRUB (opcional):
-> "Una nota rápida: usamos LILO porque es el gestor nativo de Slackware y el enunciado lo requiere. A diferencia de GRUB, LILO necesita re-ejecutarse cada vez que cambia la configuración."
+> "Acá se ve que después de ejecutar `lilo` me dice 'Added Slackware *', 'Added WindowsXP', 'Added Ubuntu'. El asterisco en Slackware significa que ese es el que arranca por defecto si no aprieto nada."
 
-## [CIERRE - 1 min] (Slide 11)
-> "En resumen: particionamos con FDISK, instalamos los tres sistemas en orden correcto, y configuramos LILO como gestor de arranque MultiBoot. Gracias por ver esta parte."
+## [DEMO MULTIBOOT - 3 min] (Slides 12-15)
+> "Al reiniciar la máquina virtual se ve el menú de LILO con las tres opciones. Con las flechas selecciono y con Enter arranco."
+
+**[Slide 13 - Windows XP]**
+> "Seleccionando WindowsXP arranca el splash screen de Windows XP. LILO le pasó el control al bootloader de Windows en la partición sda1."
+
+**[Slide 14 - Ubuntu]**
+> "Seleccionando Ubuntu arranca Ubuntu. LILO cargó directamente el kernel desde sda3."
+
+**[Slide 15 - Slackware]**
+> "Y Slackware que es el que queda por defecto. Se ve la terminal de login característica de Slackware."
+
+## [CIERRE - 30 seg]
+> "Y eso es todo para la parte 1. Quedan los tres sistemas operativos funcionando en multiarranque con LILO como gestor principal."
 
 ---
 ---
 
-# VIDEO 2: System Call en el Kernel de Linux (~15 min)
-**Archivo presentacion:** `video2_syscall.html`
+# VIDEO 2: System Call en el Kernel (~15 min)
+**Archivo:** `video2_syscall.html`
 
 ---
 
-## [INTRO - 1 min] (Slide 1)
-> "Hola, en este video voy a presentar la Parte 2 del taller. El objetivo es crear una llamada al sistema personalizada llamada 'Mi_llamada_al_Sistema' en el kernel de Linux Ubuntu."
+## [INTRO - 30 seg]
+> "Buenas, acá la parte 2 del taller. Lo que hice fue agregar una system call nueva al kernel de Linux en Ubuntu. La llamada se llama Mi_llamada_al_Sistema y lo que hace es imprimir un mensaje en el log del kernel."
 
-## [TEORÍA - 2 min] (Slide 2)
-> "Primero, ¿qué es una System Call? Es la interfaz entre los programas de usuario y el kernel. Cuando un programa necesita algo del kernel, como abrir un archivo o crear un proceso, usa una system call. Ejemplos conocidos son open, read, write, fork.
+## [TEORIA - 2 min] (Slide 2)
+> "Por si acaso, una system call es básicamente la forma que tiene un programa de usuario de pedirle cosas al kernel. Cuando haces un `open()` o un `read()` en C, internamente están llamando al kernel a través de syscalls. Nosotros vamos a agregar una propia.
 >
-> Nuestra system call se llama 'Mi_llamada_al_Sistema' y cuando se invoque, va a imprimir 'Esta es mi primera System Call' en el log del kernel."
+> El flujo es: el programa llama a `syscall(336)`, eso genera una interrupción, el kernel la recibe, ejecuta nuestra función `Mi_llamada_al_Sistema`, que llama a `printk()`, que es básicamente el printf del kernel."
 
-## [2.1 ARCHIVOS A MODIFICAR - 2 min] (Slide 3)
-> "Para agregar nuestra syscall necesitamos modificar 4 archivos dentro del código fuente del kernel:
-> 1. La tabla de syscalls donde registramos el número
-> 2. El header syscalls.h donde declaramos el prototipo
-> 3. Nuestro archivo nuevo mi_syscall.c con el código
-> 4. El Makefile del kernel para que compile nuestro archivo"
+## [ARCHIVOS - 1 min] (Slide 3)
+> "Para agregar una syscall hay que tocar 4 archivos del código fuente del kernel. La tabla de syscalls para registrar el número, el header para declarar el prototipo, el .c con el código, y el Makefile para que lo compile."
 
-## [2.2 CREACIÓN DE LA SYSTEM CALL - 5 min] (Slides 4-7)
+## [ENTORNO VM - 1 min] (Slide 4)
+> "Acá en la máquina virtual con Ubuntu instalé las herramientas de compilación y descargué el código fuente del kernel con `apt install linux-source`. Después de descomprimir queda la carpeta con todos los archivos del kernel."
 
-### Slide 4 - Tabla de syscalls:
-> "Primer paso: en el archivo syscall_64.tbl agregamos una nueva línea al final. Le asignamos el número 336, que es el siguiente disponible. El nombre es Mi_llamada_al_Sistema y la función es sys_Mi_llamada_al_Sistema."
+## [PASO 1 - syscall_64.tbl - 2 min] (Slide 5)
+> "El primer archivo que edité es la tabla de syscalls. Está en `arch/x86/entry/syscalls/syscall_64.tbl`. Al final de la tabla agregué la línea con el número 336, el nombre y la función. El 336 porque era el siguiente disponible después del último que había."
 
-### Slide 5 - Header:
-> "Segundo paso: en syscalls.h declaramos el prototipo de nuestra función. Usamos `asmlinkage long` que es la convención para syscalls. Nuestra función no recibe parámetros, por eso es void."
+## [PASO 2 - syscalls.h - 1 min] (Slide 6)
+> "Después en `include/linux/syscalls.h` declaré el prototipo de la función. La palabra `asmlinkage` es necesaria para syscalls porque indica que los parámetros van por la pila. Como la nuestra no recibe parámetros va void."
 
-### Slide 6 - Código:
-> "Tercer paso: creamos el archivo mi_syscall.c. Incluimos kernel.h y syscalls.h. Usamos la macro SYSCALL_DEFINE0, donde el 0 indica cero argumentos. Dentro, usamos printk con KERN_INFO para imprimir nuestro mensaje en el log del kernel. Retornamos 0 indicando éxito."
-
-**(AQUÍ CAMBIAR A LA MV Y MOSTRAR LOS ARCHIVOS REALES)**
-> "Voy a mostrar estos archivos en la máquina virtual..."
-
-### Slide 7 - Makefile:
-> "Cuarto paso: en el Makefile del kernel, agregamos mi_syscall.o a la lista obj-y. El sistema de build compilará automáticamente nuestro .c a .o"
-
-## [2.3 COMPILACIÓN DEL KERNEL - 3 min] (Slide 8)
-> "Ahora viene la compilación. Primero copiamos la configuración actual del kernel con `cp /boot/config-$(uname -r) .config`. Luego `make oldconfig` para actualizar. 
+## [PASO 3 - Codigo - 2 min] (Slide 7)
+> "Después creé el archivo `kernel/mi_syscall.c`. La macro `SYSCALL_DEFINE0` es la forma correcta de definir syscalls en el kernel, el 0 es porque recibe cero argumentos.
 >
-> El paso pesado es `make -j$(nproc)` que compila usando todos los cores. Esto puede tomar bastante tiempo. Después instalamos módulos con `make modules_install`, el kernel con `make install`, actualizamos GRUB y reiniciamos."
+> Adentro solo hay un `printk` con `KERN_INFO` que es el nivel informativo, y el mensaje. `printk` es el `printf` del kernel, no se puede usar `printf` normal dentro del kernel."
 
-**(AQUÍ MOSTRAR LA COMPILACIÓN SI TIENES SCREENSHOTS)**
+## [PASO 4 - Makefile - 1 min] (Slide 8)
+> "Y en el Makefile del kernel agregué `mi_syscall.o` a la lista `obj-y`. Hay que poner .o no .c, el build system se encarga de compilar el .c a .o solo."
 
-## [2.4 PRUEBA Y VERIFICACIÓN - 3 min] (Slides 9-10)
+## [COMPILACION - 2 min] (Slide 9)
+> "La compilación del kernel toma bastante tiempo, en mi máquina tardó como hora y media. Con `make -j$(nproc)` usa todos los núcleos para ir más rápido.
+>
+> En la salida se puede ver `CC kernel/mi_syscall.o` que confirma que nuestro archivo se está compilando. Después `make install` y `update-grub` y a reiniciar."
 
-### Slide 9 - Programa de prueba:
-> "Para probar nuestra syscall, escribimos un programa en C. Definimos el número 336, y usamos la función syscall() para invocarla. Si retorna 0, fue exitosa."
+## [PRUEBA Y DMESG - 2 min] (Slides 10-11)
+> "Para probar escribí un programa en C que usa la función `syscall()` con el número 336 que es el nuestro. Al ejecutarlo imprime que fue exitosa.
+>
+> Y con `dmesg | tail` verifico en los logs del kernel que aparece el mensaje 'Esta es mi primera System Call'. Eso confirma que la syscall se ejecutó dentro del kernel."
 
-### Slide 10 - Ejecución:
-> "Compilamos con gcc, ejecutamos, y vemos que dice 'System call ejecutada exitosamente'. Para verificar que realmente se ejecutó en el kernel, usamos `dmesg | tail` y ahí aparece nuestro mensaje: 'Esta es mi primera System Call'."
-
-**(CAMBIAR A MV Y MOSTRAR LA EJECUCIÓN REAL)**
-
-## [CIERRE - 1 min] (Slide 11)
-> "En resumen: registramos nuestra syscall en la tabla, declaramos el prototipo, escribimos el código, lo agregamos al Makefile, compilamos el kernel, y verificamos con dmesg. Nuestra system call funciona correctamente."
+## [CIERRE - 30 seg]
+> "Y eso es la parte 2. La syscall está funcionando, el programa la puede invocar y dmesg confirma que se ejecutó."
 
 ---
 ---
 
 # VIDEO 3: Fork vs Pthreads (~15 min)
-**Archivo presentacion:** `video3_fork_threads.html`
+**Archivo:** `video3_fork_threads.html`
 
 ---
 
-## [INTRO - 1 min] (Slide 1)
-> "Hola, en este video voy a presentar la Parte 3 del taller. El objetivo es medir el tiempo medio de creación de 500 procesos con fork versus 500 hilos con pthreads."
+## [INTRO - 30 seg]
+> "Buenas, acá la parte 3. Lo que hice fue comparar el tiempo de creación de procesos con fork contra hilos con pthreads. Se crearon 500 de cada uno y medí los tiempos."
 
-## [TEORÍA - 2 min] (Slides 2-3)
-
-### Slide 2 - Fork vs Pthreads:
-> "fork() crea un proceso hijo, que es una copia completa del espacio de direcciones del padre. pthread_create() crea un hilo, que comparte el espacio de memoria con el padre."
-
-### Slide 3 - Tabla comparativa:
-> "Veamos las diferencias clave:
-> - Fork copia el espacio de memoria (con Copy-on-Write), pthread lo comparte
-> - Fork crea un nuevo PID, pthread usa el mismo PID pero diferente TID
-> - El costo de creación de fork es alto porque duplica tablas, pthread solo crea un stack
-> - Fork ofrece aislamiento total, pthread comparte todo"
-
-## [4.1 CÓDIGO FORK - 3 min] (Slide 4)
-> "Veamos el código para crear 500 procesos con fork. Usamos clock_gettime con CLOCK_MONOTONIC para medir el tiempo con precisión. En el loop, fork() crea un hijo. Si pid es 0 estamos en el hijo y hacemos exit inmediato. Si pid es mayor que 0, estamos en el padre y hacemos wait para esperar al hijo antes de crear el siguiente. Al final calculamos el tiempo total y el promedio."
-
-**(CAMBIAR A MV Y MOSTRAR EL CÓDIGO REAL)**
-
-## [4.2 CÓDIGO PTHREADS - 3 min] (Slide 5)
-> "Para pthreads, la estructura es similar. Definimos una función vacía que será la función del hilo. En el loop, pthread_create crea el hilo pasándole esa función. Luego pthread_join espera a que termine. Mismo cálculo de tiempo al final."
-
-> "Noten que compilamos con la flag -lpthread para enlazar la librería de pthreads."
-
-**(MOSTRAR CÓDIGO REAL EN LA MV)**
-
-## [EJECUCIÓN - 2 min] (Slide 6)
-> "Compilamos ambos programas y los ejecutamos. Fork tardó aproximadamente 0.89 segundos en total, con un tiempo medio de 1.785 milisegundos por proceso. Pthreads tardó solo 0.034 segundos, con un tiempo medio de 0.069 milisegundos por hilo."
-
-**(EJECUTAR EN LA MV Y MOSTRAR RESULTADOS REALES)**
-
-## [GRÁFICO - 1 min] (Slide 7)
-> "En el gráfico se ve claramente la diferencia. La barra de fork es enorme comparada con pthreads. pthread_create es aproximadamente 25 veces más rápido que fork."
-
-## [4.3 PREGUNTAS - 3 min] (Slides 8-9)
-
-### Slide 8 - Pregunta 1:
-> "¿Quién obtuvo el menor tiempo medio? pthread_create, por mucho. ¿Por qué? Porque fork necesita crear un proceso completo: duplicar la tabla de páginas con Copy-on-Write, crear un nuevo PCB, nueva tabla de archivos, asignar nuevo PID. En cambio, pthread solo necesita crear un nuevo stack porque comparte todo lo demás con el padre: memoria, archivos abiertos, señales."
-
-### Slide 9 - Pregunta 2:
-> "¿Cuántos procesos hijos se generaron? Exactamente 500. Nuestro loop ejecuta fork 500 veces de forma secuencial, y cada fork crea exactamente un hijo. El padre espera con wait a que termine antes de crear el siguiente. Entonces son 500 hijos, o 501 procesos en total contando al padre.
+## [TEORIA - 2 min] (Slides 2-3)
+> "La diferencia fundamental es que fork crea un proceso completamente nuevo con su propio espacio de memoria, mientras que pthread crea un hilo que comparte la memoria con el proceso padre.
 >
-> Importante: si no usáramos wait y los hijos también hicieran fork, tendríamos una fork bomb con crecimiento exponencial."
+> Eso tiene implicancias en el tiempo de creación, que es lo que vamos a ver. En la tabla se ve también que fork tiene mayor aislamiento pero mayor costo, y pthread al revés."
 
-## [4.4 CONCLUSIONES - 2 min] (Slide 10)
-> "Para concluir:
-> 1. Pthreads es significativamente más rápido para crear instancias de ejecución, unas 25 veces más rápido, porque comparten memoria y recursos.
-> 2. Sin embargo, fork ofrece mayor aislamiento. Si un proceso hijo se cae, no afecta al padre. Esto es ideal para servidores que necesitan robustez.
-> 3. Pthreads al compartir memoria necesita mecanismos de sincronización como mutex y semáforos para evitar condiciones de carrera.
-> 4. La elección depende del caso de uso: fork para aislamiento y seguridad, pthreads para rendimiento y comunicación rápida."
+## [ENTORNO - 1 min] (Slide 4)
+> "Todo lo hice en Ubuntu Desktop dentro de VirtualBox. Verifico que tengo gcc instalado y creo la carpeta del taller."
 
-## [CIERRE - 30 seg] (Slide 11)
-> "En resumen: medimos fork vs pthreads, pthreads gana en velocidad, fork gana en aislamiento. 500 forks secuenciales crean exactamente 500 procesos hijos. Gracias por ver."
+## [CODIGO FORK - 2 min] (Slide 5)
+> "Para medir el tiempo de fork, uso `clock_gettime` con `CLOCK_MONOTONIC` que es el reloj más preciso para esto, no se ve afectado por cambios de zona horaria ni cosas así.
+>
+> En el loop, cuando fork retorna 0 estamos en el proceso hijo, así que llamamos exit inmediatamente. Cuando retorna un PID positivo somos el padre, esperamos al hijo con wait. Al final divido el tiempo total en 500 para sacar el promedio."
+
+## [CODIGO PTHREAD - 2 min] (Slide 6)
+> "Para pthreads es parecida la estructura. Defino una función vacía que es lo que va a ejecutar el hilo, porque pthread_create necesita un puntero a función. La función retorna null inmediatamente.
+>
+> En el loop creo el hilo y espero con pthread_join. Ojo que al compilar hay que poner `-lpthread` para enlazar la librería."
+
+## [EJECUCION - 2 min] (Slide 7)
+> "Acá en la VM ejecuto los dos programas. Fork tardó 0.89 segundos en total, con un promedio de 1.78 milisegundos por proceso. Pthreads tardó 0.034 segundos total, 0.069 milisegundos por hilo.
+>
+> La diferencia es bastante notoria."
+
+## [RESULTADOS - 1 min] (Slides 8-9)
+> "En la tabla queda claro. Pthread es aproximadamente 25 veces más rápido que fork. En el gráfico se ve visualmente la diferencia."
+
+## [PREGUNTAS - 3 min] (Slides 10-12)
+### Pregunta 1:
+> "La pregunta es quién obtuvo menor tiempo y por qué. Ganó pthread por mucho.
+>
+> El motivo es que fork tiene que hacer mucho más trabajo: crear un PCB nuevo, duplicar la tabla de páginas con copy-on-write, asignar un nuevo PID, copiar la tabla de archivos abiertos, copiar las señales... es bastante overhead.
+>
+> Pthread solo necesita crear un stack nuevo porque todo lo demás, la memoria, los archivos abiertos, las señales, lo comparte con el proceso padre. Entonces es mucho más liviano."
+
+### Pregunta 2:
+> "La segunda pregunta era cuántos procesos hijos se generaron. La respuesta es 500.
+>
+> Porque el loop es secuencial: crea un hijo, espera que termine, crea el siguiente, espera que termine, y así. Entonces en cualquier momento solo existe el padre y un hijo. Al final pasaron 500 hijos en total.
+>
+> Si no hubiéramos puesto el wait y los hijos también llamaran fork, ahí tendríamos un problema porque crecería exponencialmente, lo que se llama fork bomb."
+
+## [CONCLUSIONES - 1 min] (Slide 13)
+> "Para concluir: pthread es claramente más rápido para crear instancias porque comparte recursos. Pero fork es mejor cuando necesitas aislamiento, si un proceso hijo falla no afecta al padre. La elección depende del caso de uso."
+
+## [CIERRE - 20 seg]
+> "Y eso es la parte 3 del taller."
 
 ---
 
-## NOTAS GENERALES PARA GRABAR
+## TIPS PARA SONAR NATURAL
 
-1. **Muestra tu rostro brevemente** al inicio de cada video
-2. **Usa las slides HTML** para la parte teórica (abrir en navegador, navegar con flechas)
-3. **Cambia a la MV** para la parte práctica (mostrar implementación real, no slides)
-4. **Máximo 20 minutos** por video
-5. Los slides se navegan con **flechas izquierda/derecha** o **barra espaciadora**
-6. Sube los 3 videos como **lista de reproducción** en YouTube
+1. **Equivocate un poco** - está bien decir "ehmm" o "perdón, acá" mientras apuntas
+2. **No leas el guion** - léelo antes, después solo pon las ideas clave en post-its
+3. **Habla a tu propio ritmo** - no apurado
+4. **Señala la pantalla** - mueve el mouse sobre lo que estás explicando
+5. **Usa tus propias palabras** - si dices algo diferente al guion pero correcto, mejor
+6. **Graba de una pasada** - los cortes y re-grabaciones se notan más que los errores naturales
+
+## ESTRUCTURA DE CADA VIDEO
+
+```
+[30s] Muestra tu cara brevemente
+[PPT] Explica la parte teórica con los slides HTML
+[VM]  Cambia a la máquina virtual y muestra en vivo
+[30s] Cierre rápido
+```

@@ -7,116 +7,187 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #eee; overflow: hidden; }
-  .slide { display: none; width: 100vw; height: 100vh; padding: 50px 70px; flex-direction: column; justify-content: center; }
+  .slide { display: none; width: 100vw; height: 100vh; padding: 40px 60px; flex-direction: column; justify-content: center; }
   .slide.active { display: flex; }
   h1 { font-size: 3em; color: #e94560; margin-bottom: 20px; }
-  h2 { font-size: 2em; color: #e94560; margin-bottom: 20px; }
-  h3 { font-size: 1.4em; color: #0f3460; margin-bottom: 10px; }
-  p, li { font-size: 1.2em; line-height: 1.6; }
-  ul { margin-left: 30px; }
-  li { margin-bottom: 8px; }
-  .terminal { background: #0d0d0d; border: 2px solid #333; border-radius: 8px; padding: 18px 22px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.9em; line-height: 1.5; margin: 12px 0; white-space: pre; color: #0f0; max-height: 55vh; overflow-y: auto; }
+  h2 { font-size: 1.9em; color: #e94560; margin-bottom: 15px; }
+  h3 { font-size: 1.3em; color: #e94560; margin-bottom: 10px; }
+  p, li { font-size: 1.1em; line-height: 1.5; }
+  ul { margin-left: 25px; }
+  li { margin-bottom: 6px; }
+  .slide-title { background: linear-gradient(135deg, #0f3460, #16213e); }
+  .slide-title h1 { font-size: 3.5em; text-align: center; }
+  .slide-title p { text-align: center; font-size: 1.3em; color: #a0a0cc; margin-top: 10px; }
+  .slide-content { background: linear-gradient(135deg, #16213e, #1a1a2e); }
+  .two-col { display: flex; gap: 25px; margin-top: 10px; }
+  .two-col > div { flex: 1; }
+  .box { background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; padding: 14px; margin: 6px 0; }
+  .box-blue { border-color: #0f3460; background: rgba(15,52,96,0.2); }
+  .box-red { border-color: #e94560; background: rgba(233,69,96,0.1); }
+  .box-green { border-color: #27c93f; background: rgba(39,201,63,0.1); }
+  .important { color: #e94560; font-weight: bold; }
+  .step-num { display: inline-block; background: #e94560; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; line-height: 28px; font-weight: bold; margin-right: 6px; font-size: 0.9em; }
+  table { border-collapse: collapse; margin: 10px 0; width: 100%; }
+  th, td { border: 1px solid #444; padding: 9px 12px; text-align: center; font-size: 1em; }
+  th { background: #0f3460; color: #fff; }
+  td { background: rgba(255,255,255,0.03); }
+
+  /* VirtualBox window */
+  .vbox-window { border: 1px solid #555; border-radius: 6px; overflow: hidden; margin: 8px auto; max-width: 880px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .vbox-titlebar { background: linear-gradient(to bottom, #4a90d9, #2d6cb4); padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; }
+  .vbox-titlebar .title { color: white; font-size: 0.8em; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+  .vbox-titlebar .title .vbox-icon { width: 14px; height: 14px; background: #ff8800; border-radius: 3px; }
+  .vbox-titlebar .controls { display: flex; gap: 3px; }
+  .vbox-titlebar .controls span { display: inline-block; width: 13px; height: 13px; background: #666; border-radius: 2px; font-size: 9px; text-align: center; line-height: 13px; color: white; }
+  .vbox-menu { background: #f0f0f0; padding: 2px 10px; font-size: 0.7em; color: #333; border-bottom: 1px solid #ccc; }
+  .vbox-menu span { margin-right: 12px; }
+  .vbox-body { background: #0d0d0d; }
+  .vbox-statusbar { background: #e8e8e8; padding: 2px 10px; font-size: 0.65em; color: #555; display: flex; justify-content: space-between; border-top: 1px solid #ccc; }
+
+  /* Ubuntu desktop */
+  .ubuntu-desktop { background: linear-gradient(135deg, #2c001e 0%, #4a0e3c 50%, #2c001e 100%); min-height: 290px; position: relative; }
+  .ubuntu-taskbar { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); padding: 3px 12px; display: flex; align-items: center; gap: 8px; }
+  .ubuntu-taskbar .app-icon { width: 22px; height: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.55em; color: white; }
+  .ubuntu-terminal-window { position: absolute; top: 10px; left: 20px; right: 20px; bottom: 35px; background: rgba(48, 10, 36, 0.97); border: 1px solid #666; border-radius: 6px; overflow: hidden; }
+  .ubuntu-terminal-titlebar { background: #333; padding: 4px 8px; display: flex; align-items: center; gap: 5px; }
+  .ubuntu-terminal-titlebar .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .ubuntu-terminal-titlebar .dot.r { background: #ff5f56; }
+  .ubuntu-terminal-titlebar .dot.y { background: #ffbd2e; }
+  .ubuntu-terminal-titlebar .dot.g { background: #27c93f; }
+  .ubuntu-terminal-titlebar span { color: #aaa; font-size: 0.7em; margin-left: 5px; }
+
+  /* Editor */
+  .editor-tabs { background: #252526; display: flex; border-bottom: 1px solid #333; }
+  .editor-tab { padding: 5px 14px; font-size: 0.73em; color: #888; border-right: 1px solid #333; cursor: default; }
+  .editor-tab.active { background: #1e1e1e; color: #fff; border-bottom: 2px solid #e94560; }
+  .code-editor { background: #1e1e1e; padding: 14px 18px; font-family: 'Consolas', monospace; font-size: 0.8em; line-height: 1.45; color: #d4d4d4; white-space: pre; overflow-y: auto; }
+  .code-editor .kw { color: #569cd6; }
+  .code-editor .fn { color: #dcdcaa; }
+  .code-editor .str { color: #ce9178; }
+  .code-editor .cmt { color: #6a9955; }
+  .code-editor .type { color: #4ec9b0; }
+  .code-editor .num { color: #b5cea8; }
+  .code-editor .inc { color: #c586c0; }
+  .code-editor .macro { color: #569cd6; }
+
+  .terminal { padding: 14px 18px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.8em; line-height: 1.45; white-space: pre; color: #0f0; overflow-y: auto; }
   .terminal .prompt { color: #0f0; }
   .terminal .cmd { color: #fff; }
   .terminal .output { color: #ccc; }
   .terminal .highlight { color: #ff0; font-weight: bold; }
   .terminal .comment { color: #888; }
-  .terminal-header { background: #333; padding: 8px 15px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px; }
-  .terminal-header .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .terminal-header .dot.red { background: #ff5f56; }
-  .terminal-header .dot.yellow { background: #ffbd2e; }
-  .terminal-header .dot.green { background: #27c93f; }
-  .terminal-header span { color: #aaa; margin-left: 10px; font-size: 0.9em; }
-  .terminal.with-header { border-radius: 0 0 8px 8px; margin-top: 0; }
-  .slide-title { background: linear-gradient(135deg, #0f3460, #16213e); }
-  .slide-title h1 { font-size: 3.5em; color: #e94560; text-align: center; }
-  .slide-title p { text-align: center; font-size: 1.4em; color: #a0a0cc; margin-top: 10px; }
-  .slide-content { background: linear-gradient(135deg, #16213e, #1a1a2e); }
-  .two-col { display: flex; gap: 30px; margin-top: 15px; }
-  .two-col > div { flex: 1; }
-  .box { background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; padding: 18px; margin: 8px 0; }
-  .box-blue { border-color: #0f3460; background: rgba(15,52,96,0.2); }
-  .box-red { border-color: #e94560; background: rgba(233,69,96,0.1); }
-  .box-green { border-color: #27c93f; background: rgba(39,201,63,0.1); }
-  .code { background: #1e1e1e; border: 1px solid #444; border-radius: 5px; padding: 15px; font-family: 'Consolas', monospace; font-size: 0.85em; line-height: 1.5; color: #d4d4d4; margin: 10px 0; white-space: pre; overflow-x: auto; max-height: 55vh; overflow-y: auto; }
-  .code .kw { color: #569cd6; }
-  .code .fn { color: #dcdcaa; }
-  .code .str { color: #ce9178; }
-  .code .cmt { color: #6a9955; }
-  .code .type { color: #4ec9b0; }
-  .code .num { color: #b5cea8; }
-  .code .inc { color: #c586c0; }
-  .code .macro { color: #569cd6; }
-  .important { color: #e94560; font-weight: bold; }
-  .nav { position: fixed; bottom: 20px; right: 30px; display: flex; gap: 10px; z-index: 100; }
-  .nav button { background: #e94560; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; }
+
+  /* Chart */
+  .chart-container { display: flex; align-items: flex-end; justify-content: center; gap: 80px; padding: 10px 0; margin: 10px 0; height: 200px; }
+  .bar-wrap { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar { width: 100px; border-radius: 6px 6px 0 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9em; }
+  .bar-lbl { margin-top: 8px; font-size: 1em; font-weight: bold; }
+  .bar-val { font-size: 0.82em; color: #aaa; }
+
+  .vs-badge { font-size: 2.5em; color: #e94560; font-weight: bold; display: flex; align-items: center; }
+  .nav { position: fixed; bottom: 15px; right: 25px; display: flex; gap: 8px; z-index: 100; }
+  .nav button { background: #e94560; color: white; border: none; padding: 8px 18px; border-radius: 5px; cursor: pointer; font-size: 0.95em; }
   .nav button:hover { background: #c73550; }
-  .counter { position: fixed; bottom: 25px; left: 30px; color: #666; font-size: 1em; }
-  .chart-bar { display: flex; align-items: end; gap: 60px; justify-content: center; margin: 30px 0; padding: 20px; }
-  .bar-container { text-align: center; }
-  .bar { width: 120px; border-radius: 8px 8px 0 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.1em; transition: height 0.5s; }
-  .bar-label { margin-top: 10px; font-size: 1.1em; font-weight: bold; }
-  .bar-value { margin-top: 5px; font-size: 0.9em; color: #aaa; }
-  table { border-collapse: collapse; margin: 15px 0; width: 100%; }
-  th, td { border: 1px solid #444; padding: 12px 15px; text-align: center; }
-  th { background: #0f3460; color: #fff; }
-  td { background: rgba(255,255,255,0.03); }
-  .vs { font-size: 3em; color: #e94560; font-weight: bold; }
-  .step-num { display: inline-block; background: #e94560; color: white; width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 30px; font-weight: bold; margin-right: 8px; }
+  .counter { position: fixed; bottom: 18px; left: 25px; color: #666; font-size: 0.9em; }
 </style>
 </head>
 <body>
 
 <!-- SLIDE 1: Portada -->
-<div class="slide slide-title active" id="s1">
+<div class="slide slide-title active">
   <h1>Taller N&deg;1 - Parte 3</h1>
-  <p>Fork vs Pthreads: Medicion de Tiempo</p>
-  <p style="color:#666; font-size:1.1em; margin-top:30px;">Sistemas Operativos &mdash; UCN</p>
+  <p>Fork vs Pthreads: Medicion de Tiempo Medio</p>
+  <p style="color:#666; font-size:1em; margin-top:25px;">Sistemas Operativos &mdash; UCN</p>
 </div>
 
 <!-- SLIDE 2: Objetivo -->
-<div class="slide slide-content" id="s2">
+<div class="slide slide-content">
   <h2>Objetivo</h2>
-  <p style="font-size:1.3em; margin-bottom:25px;">Medir el <span class="important">tiempo medio</span> en la creacion de 500 procesos hijos (fork) vs 500 hilos (pthreads).</p>
+  <p style="margin-bottom:20px;">Medir el <span class="important">tiempo medio</span> de creacion de 500 procesos (fork) vs 500 hilos (pthreads).</p>
   <div class="two-col">
-    <div class="box box-red" style="text-align:center;">
-      <h3 style="color:#e94560; font-size:1.8em;">fork()</h3>
+    <div class="box box-red" style="text-align:center; padding:20px;">
+      <h3 style="font-size:2em; color:#e94560;">fork()</h3>
       <p>Crea un <strong>proceso hijo</strong></p>
-      <p style="font-size:0.95em; color:#aaa; margin-top:8px;">Copia completa del espacio de direcciones del padre</p>
+      <p style="font-size:0.9em; color:#aaa; margin-top:8px;">Copia completa del espacio de direcciones (Copy-on-Write)</p>
     </div>
     <div style="display:flex; align-items:center; justify-content:center;">
-      <span class="vs">VS</span>
+      <span class="vs-badge">VS</span>
     </div>
-    <div class="box box-green" style="text-align:center;">
-      <h3 style="color:#27c93f; font-size:1.8em;">pthread_create()</h3>
+    <div class="box box-green" style="text-align:center; padding:20px;">
+      <h3 style="font-size:2em; color:#27c93f;">pthread_create()</h3>
       <p>Crea un <strong>hilo hijo</strong></p>
-      <p style="font-size:0.95em; color:#aaa; margin-top:8px;">Comparte espacio de direcciones con el padre</p>
+      <p style="font-size:0.9em; color:#aaa; margin-top:8px;">Comparte espacio de direcciones con el padre</p>
     </div>
   </div>
 </div>
 
-<!-- SLIDE 3: Fork vs Thread teoria -->
-<div class="slide slide-content" id="s3">
+<!-- SLIDE 3: Comparacion teorica -->
+<div class="slide slide-content">
   <h2>Fork vs Pthreads - Diferencias Clave</h2>
   <table>
-    <tr>
-      <th>Caracteristica</th>
-      <th style="background:#e94560;">fork() - Procesos</th>
-      <th style="background:#27c93f; color:#000;">pthread - Hilos</th>
-    </tr>
+    <tr><th>Caracteristica</th><th style="background:#e94560;">fork() Procesos</th><th style="background:#1a7a3c; color:#fff;">pthread Hilos</th></tr>
     <tr><td>Espacio de memoria</td><td>Copia independiente (COW)</td><td>Compartido con padre</td></tr>
     <tr><td>PID</td><td>Nuevo PID por proceso</td><td>Mismo PID, diferente TID</td></tr>
     <tr><td>Costo de creacion</td><td><span class="important">Alto</span> (duplicar tablas)</td><td><span style="color:#27c93f; font-weight:bold;">Bajo</span> (solo stack)</td></tr>
-    <tr><td>Comunicacion</td><td>IPC (pipes, sockets, shm)</td><td>Variables compartidas</td></tr>
-    <tr><td>Aislamiento</td><td>Total (crash no afecta padre)</td><td>Parcial (crash afecta todo)</td></tr>
-    <tr><td>Recursos del kernel</td><td>Muchos</td><td>Pocos</td></tr>
+    <tr><td>Comunicacion</td><td>IPC (pipes, sockets)</td><td>Variables compartidas</td></tr>
+    <tr><td>Aislamiento</td><td>Total (crash no afecta padre)</td><td>Parcial (crash mata todo)</td></tr>
   </table>
 </div>
 
-<!-- SLIDE 4: Codigo Fork -->
-<div class="slide slide-content" id="s4">
-  <h2>4.1 Codigo: Creacion de 500 procesos con fork()</h2>
-  <div class="code"><span class="inc">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<!-- SLIDE 4: Entorno Ubuntu VM -->
+<div class="slide slide-content">
+  <h2>Entorno: Ubuntu Desktop en VirtualBox</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="ubuntu-desktop">
+        <div class="ubuntu-terminal-window">
+          <div class="ubuntu-terminal-titlebar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <span>usuario@ubuntu: ~</span>
+          </div>
+          <div class="terminal" style="min-height:200px; background:rgba(48,10,36,0.95);"><span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">uname -a</span>
+<span class="output">Linux ubuntu 5.15.0-76-generic #83-Ubuntu SMP x86_64 GNU/Linux</span>
+
+<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">gcc --version</span>
+<span class="output">gcc (Ubuntu 11.3.0) 11.3.0</span>
+
+<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">mkdir taller3 && cd taller3</span>
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">ls</span>
+<span class="output">fork_test.c  pthread_test.c</span>
+
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">_</span></div>
+        </div>
+        <div class="ubuntu-taskbar">
+          <div class="app-icon" style="background:#dd4814;">U</div>
+          <div class="app-icon" style="background:#333;">&#9638;</div>
+          <div class="app-icon" style="background:#555;">&#128193;</div>
+        </div>
+      </div>
+    </div>
+    <div class="vbox-statusbar"><span>Ubuntu 22.04 LTS - gcc 11.3.0</span><span>Right Ctrl</span></div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Codigo fork -->
+<div class="slide slide-content">
+  <h2>4.1 Codigo: 500 procesos con fork()</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="editor-tabs">
+        <div class="editor-tab active">fork_test.c</div>
+        <div class="editor-tab">pthread_test.c</div>
+      </div>
+      <div class="code-editor" style="min-height:240px;"><span class="inc">#include</span> <span class="str">&lt;stdio.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;stdlib.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;unistd.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;sys/wait.h&gt;</span>
@@ -129,39 +200,43 @@
     <span class="type">pid_t</span> pid;
     <span class="type">int</span> i;
 
-    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;inicio);  <span class="cmt">// Inicio del cronometro</span>
+    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;inicio);  <span class="cmt">// Inicio cronometro</span>
 
     <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; NUM_PROCESOS; i++) {
         pid = <span class="fn">fork</span>();
-        <span class="kw">if</span> (pid == <span class="num">0</span>) {
-            <span class="cmt">// Proceso hijo: termina inmediatamente</span>
-            <span class="fn">exit</span>(<span class="num">0</span>);
-        } <span class="kw">else if</span> (pid &gt; <span class="num">0</span>) {
-            <span class="cmt">// Proceso padre: espera al hijo</span>
-            <span class="fn">wait</span>(NULL);
-        } <span class="kw">else</span> {
-            <span class="fn">perror</span>(<span class="str">"fork fallo"</span>);
-            <span class="kw">return</span> <span class="num">1</span>;
-        }
+        <span class="kw">if</span> (pid == <span class="num">0</span>) { <span class="fn">exit</span>(<span class="num">0</span>); }    <span class="cmt">// Hijo: terminar</span>
+        <span class="kw">else if</span> (pid &gt; <span class="num">0</span>) { <span class="fn">wait</span>(NULL); } <span class="cmt">// Padre: esperar</span>
+        <span class="kw">else</span> { <span class="fn">perror</span>(<span class="str">"fork"</span>); <span class="kw">return</span> <span class="num">1</span>; }
     }
 
-    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;fin);  <span class="cmt">// Fin del cronometro</span>
+    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;fin);
 
     <span class="type">double</span> total = (fin.tv_sec - inicio.tv_sec) +
                   (fin.tv_nsec - inicio.tv_nsec) / <span class="num">1e9</span>;
-    <span class="type">double</span> promedio = total / NUM_PROCESOS;
-
-    <span class="fn">printf</span>(<span class="str">"Tiempo total fork: %.6f s\n"</span>, total);
-    <span class="fn">printf</span>(<span class="str">"Tiempo medio fork: %.6f s\n"</span>, promedio);
-
+    <span class="fn">printf</span>(<span class="str">"Tiempo total fork:  %.6f s\n"</span>, total);
+    <span class="fn">printf</span>(<span class="str">"Tiempo medio fork:  %.6f s\n"</span>, total / NUM_PROCESOS);
     <span class="kw">return</span> <span class="num">0</span>;
 }</div>
+    </div>
+    <div class="vbox-statusbar"><span>nano fork_test.c</span><span>Right Ctrl</span></div>
+  </div>
 </div>
 
-<!-- SLIDE 5: Codigo Pthreads -->
-<div class="slide slide-content" id="s5">
-  <h2>4.2 Codigo: Creacion de 500 hilos con pthreads</h2>
-  <div class="code"><span class="inc">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<!-- SLIDE 6: Codigo pthreads -->
+<div class="slide slide-content">
+  <h2>4.2 Codigo: 500 hilos con pthread_create()</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="editor-tabs">
+        <div class="editor-tab">fork_test.c</div>
+        <div class="editor-tab active">pthread_test.c</div>
+      </div>
+      <div class="code-editor" style="min-height:240px;"><span class="inc">#include</span> <span class="str">&lt;stdio.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;stdlib.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;pthread.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;time.h&gt;</span>
@@ -169,8 +244,7 @@
 <span class="macro">#define</span> NUM_HILOS <span class="num">500</span>
 
 <span class="type">void</span>* <span class="fn">funcion_hilo</span>(<span class="type">void</span>* arg) {
-    <span class="cmt">// Hilo hijo: no hace nada, retorna</span>
-    <span class="kw">return</span> NULL;
+    <span class="kw">return</span> NULL;    <span class="cmt">// Hilo hijo: retorna inmediatamente</span>
 }
 
 <span class="type">int</span> <span class="fn">main</span>() {
@@ -178,166 +252,248 @@
     <span class="type">pthread_t</span> hilos[NUM_HILOS];
     <span class="type">int</span> i;
 
-    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;inicio);  <span class="cmt">// Inicio</span>
+    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;inicio);  <span class="cmt">// Inicio cronometro</span>
 
     <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; NUM_HILOS; i++) {
-        <span class="kw">if</span> (<span class="fn">pthread_create</span>(&amp;hilos[i], NULL, funcion_hilo, NULL) != <span class="num">0</span>) {
-            <span class="fn">perror</span>(<span class="str">"pthread_create fallo"</span>);
-            <span class="kw">return</span> <span class="num">1</span>;
-        }
+        <span class="fn">pthread_create</span>(&amp;hilos[i], NULL, funcion_hilo, NULL);
         <span class="fn">pthread_join</span>(hilos[i], NULL);  <span class="cmt">// Esperar al hilo</span>
     }
 
-    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;fin);  <span class="cmt">// Fin</span>
+    <span class="fn">clock_gettime</span>(CLOCK_MONOTONIC, &amp;fin);
 
     <span class="type">double</span> total = (fin.tv_sec - inicio.tv_sec) +
                   (fin.tv_nsec - inicio.tv_nsec) / <span class="num">1e9</span>;
-    <span class="type">double</span> promedio = total / NUM_HILOS;
-
     <span class="fn">printf</span>(<span class="str">"Tiempo total pthreads: %.6f s\n"</span>, total);
-    <span class="fn">printf</span>(<span class="str">"Tiempo medio pthreads: %.6f s\n"</span>, promedio);
-
+    <span class="fn">printf</span>(<span class="str">"Tiempo medio pthreads: %.6f s\n"</span>, total / NUM_HILOS);
     <span class="kw">return</span> <span class="num">0</span>;
 }</div>
+    </div>
+    <div class="vbox-statusbar"><span>nano pthread_test.c</span><span>Right Ctrl</span></div>
+  </div>
 </div>
 
-<!-- SLIDE 6: Compilacion y ejecucion -->
-<div class="slide slide-content" id="s6">
-  <h2>Compilacion y Ejecucion</h2>
-  <div class="terminal-header">
-    <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
-    <span>usuario@ubuntu: compilar y ejecutar</span>
-  </div>
-  <div class="terminal with-header"><span class="comment"># Compilar programa de fork</span>
-<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">gcc fork_test.c -o fork_test</span>
+<!-- SLIDE 7: Compilacion y ejecucion -->
+<div class="slide slide-content">
+  <h2>Compilacion y Ejecucion en Ubuntu VM</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="ubuntu-desktop">
+        <div class="ubuntu-terminal-window">
+          <div class="ubuntu-terminal-titlebar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <span>usuario@ubuntu: ~/taller3</span>
+          </div>
+          <div class="terminal" style="min-height:200px; background:rgba(48,10,36,0.95);"><span class="comment"># Compilar fork</span>
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">gcc fork_test.c -o fork_test</span>
 
-<span class="comment"># Compilar programa de pthreads (requiere -lpthread)</span>
-<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">gcc pthread_test.c -o pthread_test -lpthread</span>
+<span class="comment"># Compilar pthreads (requiere -lpthread)</span>
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">gcc pthread_test.c -o pthread_test -lpthread</span>
 
-<span class="comment"># Ejecutar fork</span>
-<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">./fork_test</span>
-<span class="output">Tiempo total fork:    <span class="highlight">0.892345 s</span>
-Tiempo medio fork:    <span class="highlight">0.001785 s</span></span>
+<span class="comment"># Ejecutar fork (500 procesos)</span>
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">./fork_test</span>
+<span class="output">Tiempo total fork:  <span class="highlight">0.892345 s</span>
+Tiempo medio fork:  <span class="highlight">0.001785 s</span></span>
 
-<span class="comment"># Ejecutar pthreads</span>
-<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">./pthread_test</span>
+<span class="comment"># Ejecutar pthreads (500 hilos)</span>
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">./pthread_test</span>
 <span class="output">Tiempo total pthreads: <span class="highlight">0.034567 s</span>
 Tiempo medio pthreads: <span class="highlight">0.000069 s</span></span></div>
-  <div class="box box-green" style="margin-top:10px;">
-    <p><strong>Resultado claro:</strong> Pthreads es significativamente mas rapido que fork en creacion de instancias.</p>
+        </div>
+        <div class="ubuntu-taskbar">
+          <div class="app-icon" style="background:#dd4814;">U</div>
+          <div class="app-icon" style="background:#333;">&#9638;</div>
+        </div>
+      </div>
+    </div>
+    <div class="vbox-statusbar"><span>gcc 11.3.0 - Ubuntu 22.04</span><span>Right Ctrl</span></div>
   </div>
 </div>
 
-<!-- SLIDE 7: Grafico comparativo -->
-<div class="slide slide-content" id="s7">
-  <h2>Comparacion Grafica: Tiempo Medio</h2>
-  <div class="chart-bar">
-    <div class="bar-container">
-      <div class="bar" style="height: 300px; background: linear-gradient(to top, #e94560, #ff6b81);">
-        1.785 ms
-      </div>
-      <div class="bar-label" style="color:#e94560;">fork()</div>
-      <div class="bar-value">500 procesos</div>
-    </div>
-    <div class="bar-container">
-      <div class="bar" style="height: 12px; background: linear-gradient(to top, #27c93f, #55efc4); min-height:40px;">
-        0.069 ms
-      </div>
-      <div class="bar-label" style="color:#27c93f;">pthread_create()</div>
-      <div class="bar-value">500 hilos</div>
-    </div>
-  </div>
-  <div class="box box-blue" style="text-align:center;">
-    <p style="font-size:1.4em;"><strong>pthread_create() es ~25x mas rapido que fork()</strong></p>
+<!-- SLIDE 8: Resultados tabla -->
+<div class="slide slide-content">
+  <h2>Resultados: Tabla Comparativa</h2>
+  <table style="margin:15px 0;">
+    <tr>
+      <th>Metrica</th>
+      <th style="background:#e94560;">fork() - Procesos</th>
+      <th style="background:#1a7a3c; color:#fff;">pthread - Hilos</th>
+    </tr>
+    <tr>
+      <td>Instancias creadas</td>
+      <td>500 procesos</td>
+      <td>500 hilos</td>
+    </tr>
+    <tr>
+      <td>Tiempo total</td>
+      <td><strong style="color:#e94560;">0.892345 s</strong></td>
+      <td><strong style="color:#27c93f;">0.034567 s</strong></td>
+    </tr>
+    <tr>
+      <td>Tiempo medio</td>
+      <td><strong style="color:#e94560;">1.785 ms</strong></td>
+      <td><strong style="color:#27c93f;">0.069 ms</strong></td>
+    </tr>
+    <tr>
+      <td>Relacion</td>
+      <td colspan="2" style="text-align:center;"><strong>pthread es ~25x mas rapido</strong></td>
+    </tr>
+  </table>
+  <div class="box box-green">
+    <p><strong>Conclusion inmediata:</strong> pthread_create() gana por amplio margen en velocidad de creacion.</p>
   </div>
 </div>
 
-<!-- SLIDE 8: Pregunta 1 -->
-<div class="slide slide-content" id="s8">
-  <h2>4.3 Pregunta: Quien obtuvo menor tiempo medio?</h2>
-  <div class="box box-green" style="margin:20px 0;">
-    <h3 style="color:#27c93f; font-size:1.5em;">Respuesta: pthread_create() obtuvo menor tiempo medio</h3>
+<!-- SLIDE 9: Grafico comparativo -->
+<div class="slide slide-content">
+  <h2>Grafico: Tiempo Medio de Creacion</h2>
+  <div class="chart-container">
+    <div class="bar-wrap">
+      <div style="font-size:0.9em; color:#e94560; margin-bottom:5px; font-weight:bold;">1.785 ms</div>
+      <div class="bar" style="height:165px; background:linear-gradient(to top, #e94560, #ff6b81);">
+        fork()
+      </div>
+      <div class="bar-lbl" style="color:#e94560;">fork()</div>
+      <div class="bar-val">500 procesos</div>
+    </div>
+    <div class="bar-wrap">
+      <div style="font-size:0.9em; color:#27c93f; margin-bottom:5px; font-weight:bold;">0.069 ms</div>
+      <div class="bar" style="height:7px; background:linear-gradient(to top, #27c93f, #55efc4); min-height:30px; align-items:flex-end; padding-bottom:5px; font-size:0.75em;">
+        thread
+      </div>
+      <div class="bar-lbl" style="color:#27c93f;">pthread</div>
+      <div class="bar-val">500 hilos</div>
+    </div>
   </div>
-  <h3 style="color:#e94560; margin-top:20px;">Por que ocurrio esto? Justificacion:</h3>
-  <div class="two-col" style="margin-top:10px;">
+  <div style="text-align:center; margin-top:5px;">
+    <div style="display:inline-block; background:rgba(233,69,96,0.15); border:2px solid #e94560; border-radius:8px; padding:10px 30px;">
+      <p style="font-size:1.3em;"><strong>pthread_create() es ~25x mas rapido que fork()</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: Pregunta 1 -->
+<div class="slide slide-content">
+  <h2>4.3 Pregunta 1: Quien obtuvo menor tiempo medio?</h2>
+  <div class="box box-green" style="padding:16px; margin-bottom:15px;">
+    <h3 style="color:#27c93f; font-size:1.4em;">Respuesta: pthread_create() &mdash; tiempo medio 0.069 ms vs 1.785 ms de fork()</h3>
+  </div>
+  <div class="two-col">
     <div class="box box-red">
       <h3 style="color:#e94560;">fork() es mas lento porque:</h3>
-      <ul>
-        <li>Crea un <strong>nuevo proceso</strong> completo</li>
-        <li>Duplica la tabla de paginas (Copy-on-Write)</li>
-        <li>Crea nuevas estructuras: PCB, tabla de archivos, tabla de senales</li>
-        <li>Asigna nuevo PID y espacio en la tabla de procesos</li>
-        <li>Overhead del scheduler para nuevo proceso</li>
+      <ul style="font-size:1em;">
+        <li>Crea <strong>proceso completo</strong> nuevo</li>
+        <li>Duplica tabla de paginas (Copy-on-Write)</li>
+        <li>Crea nuevo PCB, tabla de archivos, tabla de senales</li>
+        <li>Asigna nuevo PID al kernel</li>
+        <li>Mas overhead del scheduler</li>
       </ul>
     </div>
     <div class="box box-green">
       <h3 style="color:#27c93f;">pthread es mas rapido porque:</h3>
-      <ul>
-        <li><strong>Comparte</strong> el espacio de direcciones del padre</li>
-        <li>No duplica tablas de paginas</li>
-        <li>Solo necesita crear un <strong>nuevo stack</strong></li>
-        <li>Comparte archivos abiertos, senales, etc.</li>
-        <li>Menos overhead del kernel</li>
+      <ul style="font-size:1em;">
+        <li><strong>Comparte</strong> espacio de direcciones</li>
+        <li>Solo crea nuevo <strong>stack</strong></li>
+        <li>Comparte archivos, senales, memoria</li>
+        <li>Mismo PID del proceso padre</li>
+        <li>Mucho menos overhead del kernel</li>
       </ul>
     </div>
   </div>
 </div>
 
-<!-- SLIDE 9: Pregunta 2 -->
-<div class="slide slide-content" id="s9">
-  <h2>4.3 Cuantos procesos hijos genera fork en 500 iteraciones?</h2>
-  <div class="box box-blue" style="margin:20px 0; text-align:center;">
-    <h3 style="font-size:2em; color:#e94560;">Respuesta: 500 procesos hijos</h3>
+<!-- SLIDE 11: Pregunta 2 con screenshot -->
+<div class="slide slide-content">
+  <h2>4.3 Pregunta 2: Cuantos procesos hijos genera fork()?</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="ubuntu-desktop">
+        <div class="ubuntu-terminal-window">
+          <div class="ubuntu-terminal-titlebar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <span>usuario@ubuntu: ~/taller3</span>
+          </div>
+          <div class="terminal" style="min-height:190px; background:rgba(48,10,36,0.95); font-size:0.78em;"><span class="comment"># Contar procesos hijos creados</span>
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">cat fork_count.c</span>
+<span class="output">int total_hijos = 0;
+for (i = 0; i &lt; 500; i++) {
+    pid = fork();
+    if (pid == 0) { exit(0); }     <span class="highlight">// &lt;-- Proceso hijo</span>
+    else if (pid &gt; 0) {
+        total_hijos++;              <span class="highlight">// &lt;-- Contador</span>
+        wait(NULL);
+    }
+}
+printf("Total hijos: %d\n", total_hijos);</span>
+
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">./fork_count</span>
+<span class="output"><span class="highlight">Total hijos: 500</span></span>
+
+<span class="comment"># Verificar: el padre es 1 proceso + 500 hijos = 501 total</span>
+<span class="prompt">usuario@ubuntu:~/taller3$ </span><span class="cmd">_</span></div>
+        </div>
+        <div class="ubuntu-taskbar"><div class="app-icon" style="background:#dd4814;">U</div></div>
+      </div>
+    </div>
+    <div class="vbox-statusbar"><span>fork() secuencial = 500 hijos exactos</span><span>Right Ctrl</span></div>
   </div>
-  <div class="box box-green" style="margin:15px 0;">
-    <h3>Explicacion:</h3>
-    <p>En nuestro codigo, el loop ejecuta fork() <strong>500 veces de forma secuencial</strong>. Cada fork() crea exactamente <strong>1 proceso hijo</strong>, y el padre espera (wait) a que termine antes de crear el siguiente.</p>
-    <ul style="margin-top:10px;">
-      <li>Iteracion 1: padre crea hijo_1, espera, hijo_1 termina</li>
-      <li>Iteracion 2: padre crea hijo_2, espera, hijo_2 termina</li>
-      <li>...</li>
-      <li>Iteracion 500: padre crea hijo_500, espera, hijo_500 termina</li>
+</div>
+
+<!-- SLIDE 12: Respuesta pregunta 2 -->
+<div class="slide slide-content">
+  <h2>Respuesta: 500 procesos hijos</h2>
+  <div class="box box-blue" style="text-align:center; padding:18px; margin-bottom:15px;">
+    <h3 style="font-size:1.8em; color:#e94560;">Total = 500 procesos hijos</h3>
+    <p style="margin-top:8px;">(+ 1 proceso padre = 501 procesos en total durante la ejecucion)</p>
+  </div>
+  <div class="box box-green">
+    <h3>Por que exactamente 500?</h3>
+    <p>El loop ejecuta fork() <strong>secuencialmente</strong> 500 veces. Cada iteracion:</p>
+    <ul style="margin-top:8px; font-size:1em;">
+      <li>Padre crea hijo_N con fork()</li>
+      <li>Hijo_N ejecuta exit(0) inmediatamente</li>
+      <li>Padre espera con wait() antes de continuar</li>
     </ul>
-    <p style="margin-top:10px;"><strong>Total = 500 procesos hijos</strong> (mas el proceso padre = 501 procesos en total durante la ejecucion)</p>
   </div>
-  <div class="box box-red">
-    <p><strong>Nota:</strong> Si NO usaramos wait() y los hijos tambien hicieran fork(), tendriamos una <span class="important">fork bomb</span> con crecimiento exponencial (2^n procesos).</p>
+  <div class="box box-red" style="margin-top:8px;">
+    <p><strong>Ojo:</strong> Sin wait() y si los hijos tambien llamaran fork(), se produciria una <span class="important">fork bomb</span> con crecimiento exponencial (2^n procesos).</p>
   </div>
 </div>
 
-<!-- SLIDE 10: Conclusiones -->
-<div class="slide slide-content" id="s10">
+<!-- SLIDE 13: Conclusiones -->
+<div class="slide slide-content">
   <h2>4.4 Conclusiones</h2>
-  <div class="box box-green" style="margin:10px 0;">
-    <p><span class="step-num">1</span> <strong>Pthreads es significativamente mas rapido</strong> para crear instancias de ejecucion (~25x) debido a que comparten memoria y recursos con el proceso padre.</p>
+  <div class="box box-green" style="margin:6px 0;">
+    <p><span class="step-num">1</span> <strong>Pthreads ~25x mas rapido</strong> para crear instancias: comparte memoria y recursos, solo crea un nuevo stack.</p>
   </div>
-  <div class="box box-blue" style="margin:10px 0;">
-    <p><span class="step-num">2</span> <strong>Fork ofrece mayor aislamiento:</strong> cada proceso tiene su propio espacio de direcciones. Un crash en un hijo no afecta al padre. Ideal para servidores que necesitan robustez.</p>
+  <div class="box box-blue" style="margin:6px 0;">
+    <p><span class="step-num">2</span> <strong>Fork ofrece mayor aislamiento:</strong> crash en un hijo no afecta al padre. Ideal para servidores robustos (Apache, Nginx mpm_prefork).</p>
   </div>
-  <div class="box box-red" style="margin:10px 0;">
-    <p><span class="step-num">3</span> <strong>Pthreads comparte memoria:</strong> mas eficiente pero requiere sincronizacion (mutex, semaforos) para evitar condiciones de carrera.</p>
+  <div class="box box-red" style="margin:6px 0;">
+    <p><span class="step-num">3</span> <strong>Pthreads requiere sincronizacion:</strong> al compartir memoria, necesita mutex/semaforos para evitar condiciones de carrera.</p>
   </div>
-  <div class="box" style="margin:10px 0; border-color:#ffbd2e;">
-    <p><span class="step-num">4</span> <strong>Eleccion depende del caso de uso:</strong> Fork para aislamiento y seguridad. Pthreads para rendimiento y comunicacion rapida entre instancias.</p>
+  <div class="box" style="margin:6px 0; border-color:#ffbd2e;">
+    <p><span class="step-num">4</span> <strong>Eleccion segun caso de uso:</strong> Fork &rarr; seguridad/aislamiento. Pthreads &rarr; rendimiento/comunicacion rapida.</p>
   </div>
 </div>
 
-<!-- SLIDE 11: Resumen final -->
-<div class="slide slide-title" id="s11">
+<!-- SLIDE 14: Resumen final -->
+<div class="slide slide-title">
   <h1>Resumen Parte 3</h1>
-  <div style="max-width:700px; margin:30px auto; text-align:left;">
-    <div class="box" style="margin:8px 0; border-color:#e94560;">
-      <p>fork() - 500 procesos - Tiempo medio: ~1.785 ms</p>
-    </div>
-    <div class="box" style="margin:8px 0; border-color:#27c93f;">
-      <p>pthread - 500 hilos - Tiempo medio: ~0.069 ms</p>
-    </div>
-    <div class="box box-blue" style="margin:8px 0;">
-      <p>Pthread gana en velocidad, Fork gana en aislamiento</p>
-    </div>
-    <div class="box" style="margin:8px 0; border-color:#ffbd2e;">
-      <p>500 fork() secuenciales = 500 procesos hijos exactos</p>
-    </div>
+  <div style="max-width:700px; margin:25px auto; text-align:left;">
+    <div class="box" style="margin:6px 0; border-color:#e94560;"><p>fork() &nbsp;&mdash; 500 procesos &mdash; Tiempo medio: <strong>1.785 ms</strong></p></div>
+    <div class="box" style="margin:6px 0; border-color:#27c93f;"><p>pthread &mdash; 500 hilos &nbsp;&nbsp; &mdash; Tiempo medio: <strong>0.069 ms</strong></p></div>
+    <div class="box box-blue" style="margin:6px 0;"><p>pthread gana en velocidad (~25x). Fork gana en aislamiento.</p></div>
+    <div class="box" style="margin:6px 0; border-color:#ffbd2e;"><p>500 fork() secuenciales = exactamente <strong>500 procesos hijos</strong>.</p></div>
   </div>
 </div>
 

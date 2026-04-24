@@ -7,192 +7,317 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #eee; overflow: hidden; }
-  .slide { display: none; width: 100vw; height: 100vh; padding: 50px 70px; flex-direction: column; justify-content: center; }
+  .slide { display: none; width: 100vw; height: 100vh; padding: 40px 60px; flex-direction: column; justify-content: center; }
   .slide.active { display: flex; }
   h1 { font-size: 3em; color: #e94560; margin-bottom: 20px; }
-  h2 { font-size: 2em; color: #e94560; margin-bottom: 20px; }
-  h3 { font-size: 1.4em; color: #0f3460; margin-bottom: 10px; }
-  p, li { font-size: 1.2em; line-height: 1.6; }
-  ul { margin-left: 30px; }
-  li { margin-bottom: 8px; }
-  .terminal { background: #0d0d0d; border: 2px solid #333; border-radius: 8px; padding: 18px 22px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.9em; line-height: 1.5; margin: 12px 0; white-space: pre; color: #0f0; max-height: 60vh; overflow-y: auto; }
+  h2 { font-size: 1.9em; color: #e94560; margin-bottom: 15px; }
+  h3 { font-size: 1.3em; color: #e94560; margin-bottom: 10px; }
+  p, li { font-size: 1.1em; line-height: 1.5; }
+  ul { margin-left: 25px; }
+  li { margin-bottom: 6px; }
+  .slide-title { background: linear-gradient(135deg, #0f3460, #16213e); }
+  .slide-title h1 { font-size: 3.5em; text-align: center; }
+  .slide-title p { text-align: center; font-size: 1.3em; color: #a0a0cc; margin-top: 10px; }
+  .slide-content { background: linear-gradient(135deg, #16213e, #1a1a2e); }
+  .two-col { display: flex; gap: 25px; margin-top: 10px; }
+  .two-col > div { flex: 1; }
+  .box { background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; padding: 14px; margin: 6px 0; }
+  .box-blue { border-color: #0f3460; background: rgba(15,52,96,0.2); }
+  .box-red { border-color: #e94560; background: rgba(233,69,96,0.1); }
+  .box-green { border-color: #27c93f; background: rgba(39,201,63,0.1); }
+  .important { color: #e94560; font-weight: bold; }
+  .step-num { display: inline-block; background: #e94560; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; line-height: 28px; font-weight: bold; margin-right: 6px; font-size: 0.9em; }
+  .file-path { background: #2d2d2d; color: #dcdcaa; padding: 2px 8px; border-radius: 4px; font-family: monospace; font-size: 0.85em; }
+
+  /* VirtualBox window */
+  .vbox-window { border: 1px solid #555; border-radius: 6px; overflow: hidden; margin: 8px auto; max-width: 880px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .vbox-titlebar { background: linear-gradient(to bottom, #4a90d9, #2d6cb4); padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; }
+  .vbox-titlebar .title { color: white; font-size: 0.8em; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+  .vbox-titlebar .title .vbox-icon { width: 14px; height: 14px; background: #ff8800; border-radius: 3px; }
+  .vbox-titlebar .controls { display: flex; gap: 3px; }
+  .vbox-titlebar .controls span { display: inline-block; width: 13px; height: 13px; background: #666; border-radius: 2px; font-size: 9px; text-align: center; line-height: 13px; color: white; }
+  .vbox-menu { background: #f0f0f0; padding: 2px 10px; font-size: 0.7em; color: #333; border-bottom: 1px solid #ccc; }
+  .vbox-menu span { margin-right: 12px; }
+  .vbox-body { background: #0d0d0d; min-height: 280px; }
+  .vbox-statusbar { background: #e8e8e8; padding: 2px 10px; font-size: 0.65em; color: #555; display: flex; justify-content: space-between; border-top: 1px solid #ccc; }
+
+  .terminal { padding: 15px 20px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.82em; line-height: 1.45; white-space: pre; color: #0f0; min-height: 280px; overflow-y: auto; }
   .terminal .prompt { color: #0f0; }
   .terminal .cmd { color: #fff; }
   .terminal .output { color: #ccc; }
   .terminal .highlight { color: #ff0; font-weight: bold; }
   .terminal .comment { color: #888; }
-  .terminal-header { background: #333; padding: 8px 15px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px; }
-  .terminal-header .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .terminal-header .dot.red { background: #ff5f56; }
-  .terminal-header .dot.yellow { background: #ffbd2e; }
-  .terminal-header .dot.green { background: #27c93f; }
-  .terminal-header span { color: #aaa; margin-left: 10px; font-size: 0.9em; }
-  .terminal.with-header { border-radius: 0 0 8px 8px; margin-top: 0; }
-  .slide-title { background: linear-gradient(135deg, #0f3460, #16213e); }
-  .slide-title h1 { font-size: 3.5em; color: #e94560; text-align: center; }
-  .slide-title p { text-align: center; font-size: 1.4em; color: #a0a0cc; margin-top: 10px; }
-  .slide-content { background: linear-gradient(135deg, #16213e, #1a1a2e); }
-  .two-col { display: flex; gap: 30px; margin-top: 15px; }
-  .two-col > div { flex: 1; }
-  .box { background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; padding: 18px; margin: 8px 0; }
-  .box-blue { border-color: #0f3460; background: rgba(15,52,96,0.2); }
-  .box-red { border-color: #e94560; background: rgba(233,69,96,0.1); }
-  .box-green { border-color: #27c93f; background: rgba(39,201,63,0.1); }
-  .code { background: #1e1e1e; border: 1px solid #444; border-radius: 5px; padding: 15px; font-family: 'Consolas', monospace; font-size: 0.95em; line-height: 1.5; color: #d4d4d4; margin: 10px 0; white-space: pre; overflow-x: auto; }
-  .code .kw { color: #569cd6; }
-  .code .fn { color: #dcdcaa; }
-  .code .str { color: #ce9178; }
-  .code .cmt { color: #6a9955; }
-  .code .type { color: #4ec9b0; }
-  .code .num { color: #b5cea8; }
-  .code .inc { color: #c586c0; }
-  .code .macro { color: #569cd6; }
-  .important { color: #e94560; font-weight: bold; }
-  .arrow-flow { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
-  .flow-box { background: rgba(15,52,96,0.3); border: 2px solid #0f3460; border-radius: 8px; padding: 12px 18px; text-align: center; min-width: 150px; }
-  .flow-arrow { font-size: 1.5em; color: #e94560; }
-  .nav { position: fixed; bottom: 20px; right: 30px; display: flex; gap: 10px; z-index: 100; }
-  .nav button { background: #e94560; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; }
+
+  .code-editor { background: #1e1e1e; padding: 15px; font-family: 'Consolas', monospace; font-size: 0.82em; line-height: 1.45; color: #d4d4d4; white-space: pre; min-height: 280px; overflow-y: auto; position: relative; }
+  .code-editor .kw { color: #569cd6; }
+  .code-editor .fn { color: #dcdcaa; }
+  .code-editor .str { color: #ce9178; }
+  .code-editor .cmt { color: #6a9955; }
+  .code-editor .type { color: #4ec9b0; }
+  .code-editor .num { color: #b5cea8; }
+  .code-editor .inc { color: #c586c0; }
+  .code-editor .macro { color: #569cd6; }
+  .code-editor .line-nums { position: absolute; left: 0; top: 15px; width: 35px; text-align: right; color: #555; font-size: 0.85em; line-height: 1.45; padding-right: 8px; }
+  .code-editor .code-content { margin-left: 40px; }
+
+  /* Editor tab bar */
+  .editor-tabs { background: #252526; display: flex; border-bottom: 1px solid #333; }
+  .editor-tab { padding: 5px 15px; font-size: 0.75em; color: #888; border-right: 1px solid #333; cursor: default; }
+  .editor-tab.active { background: #1e1e1e; color: #fff; border-bottom: 2px solid #e94560; }
+
+  .arrow-flow { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 15px 0; flex-wrap: wrap; }
+  .flow-box { background: rgba(15,52,96,0.3); border: 2px solid #0f3460; border-radius: 8px; padding: 10px 14px; text-align: center; min-width: 130px; font-size: 0.95em; }
+  .flow-arrow { font-size: 1.3em; color: #e94560; }
+
+  .nav { position: fixed; bottom: 15px; right: 25px; display: flex; gap: 8px; z-index: 100; }
+  .nav button { background: #e94560; color: white; border: none; padding: 8px 18px; border-radius: 5px; cursor: pointer; font-size: 0.95em; }
   .nav button:hover { background: #c73550; }
-  .counter { position: fixed; bottom: 25px; left: 30px; color: #666; font-size: 1em; }
-  .step-num { display: inline-block; background: #e94560; color: white; width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 30px; font-weight: bold; margin-right: 8px; }
-  .file-path { background: #2d2d2d; color: #dcdcaa; padding: 3px 10px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+  .counter { position: fixed; bottom: 18px; left: 25px; color: #666; font-size: 0.9em; }
+
+  /* Ubuntu desktop simulation */
+  .ubuntu-desktop { background: linear-gradient(135deg, #2c001e 0%, #4a0e3c 50%, #2c001e 100%); min-height: 280px; position: relative; }
+  .ubuntu-taskbar { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); padding: 4px 15px; display: flex; align-items: center; gap: 10px; }
+  .ubuntu-taskbar .app-icon { width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.6em; color: white; }
+  .ubuntu-terminal-window { position: absolute; top: 15px; left: 30px; right: 30px; bottom: 40px; background: rgba(48, 10, 36, 0.95); border: 1px solid #666; border-radius: 6px; overflow: hidden; }
+  .ubuntu-terminal-titlebar { background: #333; padding: 4px 8px; display: flex; align-items: center; gap: 6px; }
+  .ubuntu-terminal-titlebar .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .ubuntu-terminal-titlebar .dot.r { background: #ff5f56; }
+  .ubuntu-terminal-titlebar .dot.y { background: #ffbd2e; }
+  .ubuntu-terminal-titlebar .dot.g { background: #27c93f; }
+  .ubuntu-terminal-titlebar span { color: #aaa; font-size: 0.7em; margin-left: 5px; }
 </style>
 </head>
 <body>
 
 <!-- SLIDE 1: Portada -->
-<div class="slide slide-title active" id="s1">
+<div class="slide slide-title active">
   <h1>Taller N&deg;1 - Parte 2</h1>
   <p>Creacion de una System Call en el Kernel de Linux</p>
-  <p style="color:#666; font-size:1.1em; margin-top:30px;">Sistemas Operativos &mdash; UCN</p>
+  <p style="color:#666; font-size:1em; margin-top:25px;">Sistemas Operativos &mdash; UCN</p>
 </div>
 
 <!-- SLIDE 2: Que es una System Call -->
-<div class="slide slide-content" id="s2">
+<div class="slide slide-content">
   <h2>Que es una System Call?</h2>
-  <p style="margin-bottom:20px;">Interfaz entre programas de usuario (user space) y el kernel (kernel space).</p>
+  <p style="margin-bottom:15px;">Interfaz entre programas de usuario (user space) y el kernel (kernel space).</p>
   <div class="arrow-flow">
-    <div class="flow-box" style="border-color:#27c93f;">
-      <strong>Programa Usuario</strong><br><small>test_syscall.c</small>
-    </div>
+    <div class="flow-box" style="border-color:#27c93f;"><strong>Programa Usuario</strong><br><small>test_syscall.c</small></div>
     <div class="flow-arrow">&rarr;</div>
-    <div class="flow-box" style="border-color:#ffbd2e;">
-      <strong>syscall()</strong><br><small>Interrupcion</small>
-    </div>
+    <div class="flow-box" style="border-color:#ffbd2e;"><strong>syscall(336)</strong><br><small>Interrupcion</small></div>
     <div class="flow-arrow">&rarr;</div>
-    <div class="flow-box" style="border-color:#e94560;">
-      <strong>Kernel Linux</strong><br><small>Mi_llamada_al_Sistema</small>
-    </div>
+    <div class="flow-box" style="border-color:#e94560;"><strong>Kernel Linux</strong><br><small>Mi_llamada_al_Sistema</small></div>
     <div class="flow-arrow">&rarr;</div>
-    <div class="flow-box" style="border-color:#0f3460;">
-      <strong>printk()</strong><br><small>Log del kernel</small>
-    </div>
+    <div class="flow-box" style="border-color:#0f3460;"><strong>printk()</strong><br><small>Log del kernel</small></div>
   </div>
-  <div class="box box-blue" style="margin-top:20px;">
-    <p>Ejemplos de syscalls conocidas: <code>open()</code>, <code>read()</code>, <code>write()</code>, <code>fork()</code>, <code>exit()</code></p>
-    <p>Nuestra syscall: <span class="important">"Mi_llamada_al_Sistema"</span> &rarr; imprime "Esta es mi primera System Call"</p>
+  <div class="box box-blue" style="margin-top:12px;">
+    <p>Syscalls conocidas: <code>open()</code>, <code>read()</code>, <code>write()</code>, <code>fork()</code>, <code>exit()</code></p>
+    <p>Nuestra: <span class="important">"Mi_llamada_al_Sistema"</span> &rarr; imprime "Esta es mi primera System Call"</p>
   </div>
 </div>
 
 <!-- SLIDE 3: Archivos a modificar -->
-<div class="slide slide-content" id="s3">
+<div class="slide slide-content">
   <h2>2.1 Archivos del Kernel a Modificar</h2>
-  <p>Dentro del codigo fuente del kernel (<span class="file-path">/usr/src/linux-X.X.X/</span>):</p>
-  <div class="two-col" style="margin-top:15px;">
+  <p>Dentro de <span class="file-path">/usr/src/linux-5.15.X/</span></p>
+  <div class="two-col" style="margin-top:10px;">
     <div>
       <div class="box box-red">
         <p><span class="step-num">1</span> <strong>Tabla de syscalls</strong></p>
-        <p class="file-path" style="margin-top:5px;">arch/x86/entry/syscalls/syscall_64.tbl</p>
-        <p style="font-size:0.95em; margin-top:5px;">Registrar el nuevo numero de syscall</p>
+        <p class="file-path" style="margin-top:3px;">arch/x86/entry/syscalls/syscall_64.tbl</p>
+        <p style="font-size:0.9em;">Registrar numero de syscall</p>
       </div>
       <div class="box box-blue">
         <p><span class="step-num">2</span> <strong>Header de syscalls</strong></p>
-        <p class="file-path" style="margin-top:5px;">include/linux/syscalls.h</p>
-        <p style="font-size:0.95em; margin-top:5px;">Declarar prototipo de la funcion</p>
+        <p class="file-path" style="margin-top:3px;">include/linux/syscalls.h</p>
+        <p style="font-size:0.9em;">Declarar prototipo</p>
       </div>
     </div>
     <div>
       <div class="box box-green">
         <p><span class="step-num">3</span> <strong>Codigo de la syscall</strong></p>
-        <p class="file-path" style="margin-top:5px;">kernel/mi_syscall.c</p>
-        <p style="font-size:0.95em; margin-top:5px;">Implementar la logica en C</p>
+        <p class="file-path" style="margin-top:3px;">kernel/mi_syscall.c</p>
+        <p style="font-size:0.9em;">Implementar en C</p>
       </div>
       <div class="box" style="border-color:#ffbd2e;">
         <p><span class="step-num">4</span> <strong>Makefile del kernel</strong></p>
-        <p class="file-path" style="margin-top:5px;">kernel/Makefile</p>
-        <p style="font-size:0.95em; margin-top:5px;">Agregar nuestro .c a la compilacion</p>
+        <p class="file-path" style="margin-top:3px;">kernel/Makefile</p>
+        <p style="font-size:0.9em;">Agregar al build</p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- SLIDE 4: Paso 1 - Tabla syscalls -->
-<div class="slide slide-content" id="s4">
-  <h2>Paso 1: Registrar en la tabla de syscalls</h2>
-  <p>Archivo: <span class="file-path">arch/x86/entry/syscalls/syscall_64.tbl</span></p>
-  <div class="code"><span class="cmt"># Numero  ABI    Nombre                    Funcion</span>
+<!-- SLIDE 4: Descargar kernel source (VBox Ubuntu) -->
+<div class="slide slide-content">
+  <h2>2.1 Descargar codigo fuente del kernel (Ubuntu VM)</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="ubuntu-desktop">
+        <div class="ubuntu-terminal-window">
+          <div class="ubuntu-terminal-titlebar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <span>usuario@ubuntu: ~</span>
+          </div>
+          <div class="terminal" style="min-height:200px; background:rgba(48,10,36,0.95);"><span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">sudo apt update && sudo apt install build-essential libncurses-dev \
+    bison flex libssl-dev libelf-dev</span>
+<span class="output">[sudo] password for usuario:
+Reading package lists... Done
+Setting up build-essential...</span>
+
+<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">uname -r</span>
+<span class="output">5.15.0-76-generic</span>
+
+<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">sudo apt install linux-source-5.15.0</span>
+<span class="output">Unpacking linux-source-5.15.0...</span>
+
+<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">cd /usr/src && sudo tar xjf linux-source-5.15.0.tar.bz2</span>
+<span class="prompt">usuario@ubuntu:/usr/src$ </span><span class="cmd">cd linux-source-5.15.0</span>
+<span class="prompt">usuario@ubuntu:/usr/src/linux-source-5.15.0$ </span><span class="cmd">ls</span>
+<span class="output">arch  block  certs  crypto  Documentation  drivers  fs  include
+init  ipc  <span class="highlight">kernel</span>  lib  mm  net  scripts  security  sound  ...</span></div>
+        </div>
+        <div class="ubuntu-taskbar">
+          <div class="app-icon" style="background:#dd4814;">U</div>
+          <div class="app-icon" style="background:#333;">&#9638;</div>
+          <div class="app-icon" style="background:#555;">&#128193;</div>
+        </div>
+      </div>
+    </div>
+    <div class="vbox-statusbar"><span>Ubuntu 22.04 LTS</span><span>Right Ctrl</span></div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Paso 1 - syscall_64.tbl -->
+<div class="slide slide-content">
+  <h2>Paso 1: Registrar en syscall_64.tbl</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="editor-tabs">
+        <div class="editor-tab active">syscall_64.tbl</div>
+        <div class="editor-tab">syscalls.h</div>
+        <div class="editor-tab">mi_syscall.c</div>
+      </div>
+      <div class="code-editor"><span class="cmt"># arch/x86/entry/syscalls/syscall_64.tbl</span>
+<span class="cmt"># &lt;number&gt;  &lt;abi&gt;    &lt;name&gt;                    &lt;entry point&gt;</span>
 ...
+<span class="num">332</span>       <span class="kw">common</span>  statx                     sys_statx
+<span class="num">333</span>       <span class="kw">common</span>  io_pgetevents             sys_io_pgetevents
 <span class="num">334</span>       <span class="kw">common</span>  rseq                      sys_rseq
-<span class="num">335</span>       <span class="kw">common</span>  io_pgetevents             sys_io_pgetevents
+<span class="num">335</span>       <span class="kw">common</span>  pidfd_open                sys_pidfd_open
 
 <span class="cmt"># ===== NUESTRA NUEVA SYSTEM CALL =====</span>
-<span class="highlight"><span class="num">336</span>       <span class="kw">common</span>  Mi_llamada_al_Sistema     sys_Mi_llamada_al_Sistema</span></div>
-  <div class="box box-red" style="margin-top:10px;">
-    <p><strong>Importante:</strong> El numero <span class="important">336</span> debe ser el siguiente disponible en la tabla. Verificar cual es el ultimo numero usado antes de agregar.</p>
+<span style="background:#3a3a00; display:inline;"><span class="num">336</span>       <span class="kw">common</span>  Mi_llamada_al_Sistema     sys_Mi_llamada_al_Sistema</span>
+</div>
+    </div>
+    <div class="vbox-statusbar"><span>nano arch/x86/entry/syscalls/syscall_64.tbl</span><span>Right Ctrl</span></div>
+  </div>
+  <div class="box box-red" style="margin-top:6px;">
+    <p><strong>Numero 336</strong> = siguiente disponible. Cada syscall tiene un numero unico que usa el programa de usuario.</p>
   </div>
 </div>
 
-<!-- SLIDE 5: Paso 2 - Header -->
-<div class="slide slide-content" id="s5">
+<!-- SLIDE 6: Paso 2 - syscalls.h -->
+<div class="slide slide-content">
   <h2>Paso 2: Declarar prototipo en syscalls.h</h2>
-  <p>Archivo: <span class="file-path">include/linux/syscalls.h</span></p>
-  <div class="code"><span class="cmt">/* Al final del archivo, antes del #endif */</span>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="editor-tabs">
+        <div class="editor-tab">syscall_64.tbl</div>
+        <div class="editor-tab active">syscalls.h</div>
+        <div class="editor-tab">mi_syscall.c</div>
+      </div>
+      <div class="code-editor"><span class="cmt">/* include/linux/syscalls.h */</span>
+<span class="cmt">/* ... (final del archivo, antes del #endif) ... */</span>
 
-<span class="cmt">/* ... syscalls existentes ... */</span>
-<span class="kw">asmlinkage</span> <span class="type">long</span> <span class="fn">sys_rseq</span>(<span class="type">struct rseq __user</span> *rseq, ...);
+<span class="kw">asmlinkage</span> <span class="type">long</span> <span class="fn">sys_rseq</span>(<span class="type">struct rseq __user</span> *rseq,
+                         <span class="type">u32</span> rseq_len, <span class="type">int</span> flags, <span class="type">u32</span> sig);
+<span class="kw">asmlinkage</span> <span class="type">long</span> <span class="fn">sys_pidfd_open</span>(<span class="type">pid_t</span> pid, <span class="type">unsigned int</span> flags);
 
 <span class="cmt">/* ===== NUESTRA NUEVA SYSTEM CALL ===== */</span>
-<span class="highlight"><span class="kw">asmlinkage</span> <span class="type">long</span> <span class="fn">sys_Mi_llamada_al_Sistema</span>(<span class="type">void</span>);</span>
+<span style="background:#3a3a00; display:inline;"><span class="kw">asmlinkage</span> <span class="type">long</span> <span class="fn">sys_Mi_llamada_al_Sistema</span>(<span class="type">void</span>);</span>
 
 <span class="macro">#endif</span>  <span class="cmt">/* _LINUX_SYSCALLS_H */</span></div>
-  <div class="box box-blue" style="margin-top:10px;">
-    <p><strong>asmlinkage:</strong> Indica al compilador que los parametros se pasan por la pila (necesario para syscalls).</p>
-    <p>Nuestra syscall no recibe parametros, por eso <code>void</code>.</p>
+    </div>
+    <div class="vbox-statusbar"><span>nano include/linux/syscalls.h</span><span>Right Ctrl</span></div>
+  </div>
+  <div class="box box-blue" style="margin-top:6px;">
+    <p><strong>asmlinkage:</strong> Parametros por la pila (requerido para syscalls). <code>void</code> = sin argumentos.</p>
   </div>
 </div>
 
-<!-- SLIDE 6: Paso 3 - Codigo -->
-<div class="slide slide-content" id="s6">
-  <h2>2.2 Paso 3: Crear el codigo de la System Call</h2>
-  <p>Archivo nuevo: <span class="file-path">kernel/mi_syscall.c</span></p>
-  <div class="code"><span class="inc">#include</span> <span class="str">&lt;linux/kernel.h&gt;</span>
+<!-- SLIDE 7: Paso 3 - mi_syscall.c -->
+<div class="slide slide-content">
+  <h2>2.2 Paso 3: Crear mi_syscall.c</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="editor-tabs">
+        <div class="editor-tab">syscall_64.tbl</div>
+        <div class="editor-tab">syscalls.h</div>
+        <div class="editor-tab active">mi_syscall.c</div>
+        <div class="editor-tab">Makefile</div>
+      </div>
+      <div class="code-editor"><span class="cmt">/* kernel/mi_syscall.c
+ * Nueva system call personalizada para el Taller 1
+ */</span>
+
+<span class="inc">#include</span> <span class="str">&lt;linux/kernel.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;linux/syscalls.h&gt;</span>
 
 <span class="cmt">/*
- * Mi_llamada_al_Sistema - Primera system call personalizada
- * Imprime un mensaje de saludo en el log del kernel
+ * Mi_llamada_al_Sistema - System call de saludo
+ * Imprime mensaje en el log del kernel (dmesg)
  */</span>
 <span class="macro">SYSCALL_DEFINE0</span>(Mi_llamada_al_Sistema)
 {
     <span class="fn">printk</span>(<span class="macro">KERN_INFO</span> <span class="str">"Esta es mi primera System Call\n"</span>);
     <span class="kw">return</span> <span class="num">0</span>;
 }</div>
-  <div class="two-col" style="margin-top:10px;">
-    <div class="box box-green">
-      <p><strong>SYSCALL_DEFINE0:</strong> Macro del kernel para definir syscalls. El <code>0</code> indica que recibe 0 argumentos.</p>
     </div>
-    <div class="box box-blue">
-      <p><strong>printk():</strong> Equivalente a <code>printf()</code> pero para el kernel. KERN_INFO es el nivel de log.</p>
-    </div>
+    <div class="vbox-statusbar"><span>nano kernel/mi_syscall.c</span><span>Right Ctrl</span></div>
+  </div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="box box-green"><p><strong>SYSCALL_DEFINE0:</strong> Macro para syscall con 0 argumentos.</p></div>
+    <div class="box box-blue"><p><strong>printk():</strong> printf del kernel. KERN_INFO = nivel informativo.</p></div>
   </div>
 </div>
 
-<!-- SLIDE 7: Paso 4 - Makefile -->
-<div class="slide slide-content" id="s7">
+<!-- SLIDE 8: Paso 4 - Makefile -->
+<div class="slide slide-content">
   <h2>Paso 4: Agregar al Makefile</h2>
-  <p>Archivo: <span class="file-path">kernel/Makefile</span></p>
-  <div class="code"><span class="cmt"># kernel/Makefile</span>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="editor-tabs">
+        <div class="editor-tab">syscall_64.tbl</div>
+        <div class="editor-tab">syscalls.h</div>
+        <div class="editor-tab">mi_syscall.c</div>
+        <div class="editor-tab active">Makefile</div>
+      </div>
+      <div class="code-editor"><span class="cmt"># kernel/Makefile</span>
 
 obj-y = fork.o exec_domain.o panic.o \
         cpu.o exit.o softirq.o resource.o \
@@ -201,48 +326,76 @@ obj-y = fork.o exec_domain.o panic.o \
         kthread.o sys_ni.o nsproxy.o \
         notifier.o ksysfs.o cred.o reboot.o \
         async.o range.o smpboot.o ucount.o \
-        <span class="highlight">mi_syscall.o</span>    <span class="cmt"># &lt;-- AGREGAR NUESTRO ARCHIVO</span></div>
-  <div class="box box-red" style="margin-top:15px;">
-    <p><strong>Importante:</strong> Agregar <code>mi_syscall.o</code> (no .c) a la lista <code>obj-y</code>. El sistema de build del kernel compilara automaticamente <code>mi_syscall.c</code> a <code>mi_syscall.o</code>.</p>
+        <span style="background:#3a3a00; display:inline;">mi_syscall.o</span>    <span class="cmt"># &lt;-- NUESTRO ARCHIVO AGREGADO</span>
+</div>
+    </div>
+    <div class="vbox-statusbar"><span>nano kernel/Makefile</span><span>Right Ctrl</span></div>
+  </div>
+  <div class="box box-red" style="margin-top:6px;">
+    <p>Agregar <code>mi_syscall.o</code> (no .c). El build system compila .c &rarr; .o automaticamente.</p>
   </div>
 </div>
 
-<!-- SLIDE 8: Compilacion -->
-<div class="slide slide-content" id="s8">
+<!-- SLIDE 9: Compilacion del kernel -->
+<div class="slide slide-content">
   <h2>2.3 Compilacion del Kernel</h2>
-  <div class="terminal-header">
-    <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
-    <span>root@ubuntu: compilacion del kernel</span>
-  </div>
-  <div class="terminal with-header"><span class="comment"># 1. Copiar configuracion actual del kernel</span>
-<span class="prompt">root@ubuntu:/usr/src/linux-5.X.X# </span><span class="cmd">cp /boot/config-$(uname -r) .config</span>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="ubuntu-desktop">
+        <div class="ubuntu-terminal-window">
+          <div class="ubuntu-terminal-titlebar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <span>root@ubuntu: /usr/src/linux-source-5.15.0</span>
+          </div>
+          <div class="terminal" style="min-height:190px; background:rgba(48,10,36,0.95); font-size:0.78em;"><span class="comment"># 1. Copiar config actual</span>
+<span class="prompt">root@ubuntu:# </span><span class="cmd">cp /boot/config-$(uname -r) .config</span>
 
-<span class="comment"># 2. Actualizar configuracion (aceptar defaults)</span>
-<span class="prompt">root@ubuntu:/usr/src/linux-5.X.X# </span><span class="cmd">make oldconfig</span>
+<span class="comment"># 2. Actualizar config</span>
+<span class="prompt">root@ubuntu:# </span><span class="cmd">make oldconfig</span>
 
-<span class="comment"># 3. Compilar el kernel (usar todos los cores)</span>
-<span class="prompt">root@ubuntu:/usr/src/linux-5.X.X# </span><span class="cmd">make -j$(nproc)</span>
+<span class="comment"># 3. COMPILAR (esto toma ~1-2 horas)</span>
+<span class="prompt">root@ubuntu:# </span><span class="cmd">make -j$(nproc)</span>
 <span class="output">  ...
-  CC      kernel/mi_syscall.o     </span><span class="highlight">&lt;-- Nuestro archivo compilado!</span><span class="output">
+  CC      kernel/fork.o
+  CC      kernel/exit.o
+  <span class="highlight">CC      kernel/mi_syscall.o</span>     &lt;-- Nuestro archivo!
   ...
+  LD      vmlinux
   BUILD   arch/x86/boot/bzImage</span>
 
-<span class="comment"># 4. Instalar modulos</span>
-<span class="prompt">root@ubuntu:/usr/src/linux-5.X.X# </span><span class="cmd">make modules_install</span>
-
-<span class="comment"># 5. Instalar el kernel</span>
-<span class="prompt">root@ubuntu:/usr/src/linux-5.X.X# </span><span class="cmd">make install</span>
-
-<span class="comment"># 6. Actualizar GRUB y reiniciar</span>
-<span class="prompt">root@ubuntu:/usr/src/linux-5.X.X# </span><span class="cmd">update-grub</span>
-<span class="prompt">root@ubuntu:/usr/src/linux-5.X.X# </span><span class="cmd">reboot</span></div>
+<span class="comment"># 4. Instalar</span>
+<span class="prompt">root@ubuntu:# </span><span class="cmd">make modules_install && make install</span>
+<span class="prompt">root@ubuntu:# </span><span class="cmd">update-grub && reboot</span></div>
+        </div>
+        <div class="ubuntu-taskbar">
+          <div class="app-icon" style="background:#dd4814;">U</div>
+          <div class="app-icon" style="background:#333;">&#9638;</div>
+        </div>
+      </div>
+    </div>
+    <div class="vbox-statusbar"><span>Compilando kernel...</span><span>Right Ctrl</span></div>
+  </div>
 </div>
 
-<!-- SLIDE 9: Programa de prueba -->
-<div class="slide slide-content" id="s9">
-  <h2>2.4 Programa de Usuario para probar</h2>
-  <p>Archivo: <span class="file-path">test_syscall.c</span></p>
-  <div class="code"><span class="inc">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<!-- SLIDE 10: Programa de prueba -->
+<div class="slide slide-content">
+  <h2>2.4 Programa de Usuario: test_syscall.c</h2>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="editor-tabs">
+        <div class="editor-tab active">test_syscall.c</div>
+      </div>
+      <div class="code-editor"><span class="inc">#include</span> <span class="str">&lt;stdio.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;linux/kernel.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;sys/syscall.h&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;unistd.h&gt;</span>
@@ -251,66 +404,76 @@ obj-y = fork.o exec_domain.o panic.o \
 
 <span class="type">int</span> <span class="fn">main</span>() {
     <span class="type">long</span> ret;
-
-    <span class="fn">printf</span>(<span class="str">"Invocando Mi_llamada_al_Sistema...\n"</span>);
+    <span class="fn">printf</span>(<span class="str">"Invocando Mi_llamada_al_Sistema (syscall #336)...\n"</span>);
 
     ret = <span class="fn">syscall</span>(__NR_Mi_llamada_al_Sistema);
 
     <span class="kw">if</span> (ret == <span class="num">0</span>)
-        <span class="fn">printf</span>(<span class="str">"System call ejecutada exitosamente!\n"</span>);
+        <span class="fn">printf</span>(<span class="str">"System call ejecutada exitosamente! ret=%ld\n"</span>, ret);
     <span class="kw">else</span>
         <span class="fn">printf</span>(<span class="str">"Error en system call: %ld\n"</span>, ret);
 
     <span class="kw">return</span> <span class="num">0</span>;
 }</div>
+    </div>
+    <div class="vbox-statusbar"><span>nano test_syscall.c</span><span>Right Ctrl</span></div>
+  </div>
 </div>
 
-<!-- SLIDE 10: Ejecucion y dmesg -->
-<div class="slide slide-content" id="s10">
+<!-- SLIDE 11: Ejecucion y dmesg -->
+<div class="slide slide-content">
   <h2>2.4 Ejecucion y Verificacion con dmesg</h2>
-  <div class="terminal-header">
-    <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
-    <span>usuario@ubuntu: test_syscall</span>
-  </div>
-  <div class="terminal with-header"><span class="comment"># Compilar programa de prueba</span>
+  <div class="vbox-window">
+    <div class="vbox-titlebar">
+      <div class="title"><span class="vbox-icon"></span> Ubuntu_Taller1 [Running] - Oracle VM VirtualBox</div>
+      <div class="controls"><span>_</span><span>&#9633;</span><span>X</span></div>
+    </div>
+    <div class="vbox-menu"><span>Machine</span><span>View</span><span>Input</span><span>Devices</span><span>Help</span></div>
+    <div class="vbox-body">
+      <div class="ubuntu-desktop">
+        <div class="ubuntu-terminal-window">
+          <div class="ubuntu-terminal-titlebar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <span>usuario@ubuntu: ~</span>
+          </div>
+          <div class="terminal" style="min-height:195px; background:rgba(48,10,36,0.95);"><span class="comment"># Compilar programa de prueba</span>
 <span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">gcc test_syscall.c -o test_syscall</span>
 
 <span class="comment"># Ejecutar</span>
 <span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">./test_syscall</span>
-<span class="output">Invocando Mi_llamada_al_Sistema...
-System call ejecutada exitosamente!</span>
+<span class="output">Invocando Mi_llamada_al_Sistema (syscall #336)...
+<span class="highlight">System call ejecutada exitosamente! ret=0</span></span>
 
-<span class="comment"># Verificar en los logs del kernel con dmesg</span>
-<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">dmesg | tail -5</span>
-<span class="output">[  234.567890] USB device connected
-[  240.123456] eth0: link up
-[  301.234567] </span><span class="highlight">Esta es mi primera System Call</span>
+<span class="comment"># Verificar en logs del kernel</span>
+<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">sudo dmesg | tail -5</span>
+<span class="output">[  142.567890] audit: type=1400 audit(...)
+[  180.234567] IPv6: ADDRCONF(...)
+[  240.891234] <span class="highlight">Esta es mi primera System Call</span></span>
 
-<span class="highlight">La system call funciona correctamente!</span></div>
-  <div class="box box-green" style="margin-top:12px;">
-    <p><strong>dmesg</strong> muestra los mensajes del kernel. Nuestro <code>printk()</code> aparece ahi, confirmando que la system call se ejecuto desde el kernel.</p>
+<span class="prompt">usuario@ubuntu:~$ </span><span class="cmd">_</span></div>
+        </div>
+        <div class="ubuntu-taskbar">
+          <div class="app-icon" style="background:#dd4814;">U</div>
+          <div class="app-icon" style="background:#333;">&#9638;</div>
+        </div>
+      </div>
+    </div>
+    <div class="vbox-statusbar"><span>Kernel 5.15.0-custom</span><span>Right Ctrl</span></div>
+  </div>
+  <div class="box box-green" style="margin-top:6px;">
+    <p><strong>dmesg</strong> muestra nuestro printk: "Esta es mi primera System Call". La syscall funciona!</p>
   </div>
 </div>
 
-<!-- SLIDE 11: Resumen -->
-<div class="slide slide-title" id="s11">
+<!-- SLIDE 12: Resumen -->
+<div class="slide slide-title">
   <h1>Resumen Parte 2</h1>
-  <div style="text-align:left; max-width:750px; margin:30px auto;">
-    <div class="box box-red" style="margin:8px 0;">
-      <p><span class="step-num">1</span> Registramos syscall #336 en <strong>syscall_64.tbl</strong></p>
-    </div>
-    <div class="box box-blue" style="margin:8px 0;">
-      <p><span class="step-num">2</span> Declaramos prototipo en <strong>syscalls.h</strong></p>
-    </div>
-    <div class="box box-green" style="margin:8px 0;">
-      <p><span class="step-num">3</span> Creamos <strong>mi_syscall.c</strong> con SYSCALL_DEFINE0 y printk</p>
-    </div>
-    <div class="box" style="margin:8px 0; border-color:#ffbd2e;">
-      <p><span class="step-num">4</span> Agregamos al <strong>Makefile</strong> del kernel</p>
-    </div>
-    <div class="box" style="margin:8px 0; border-color:#0f3460;">
-      <p><span class="step-num">5</span> Compilamos kernel, probamos con programa C, verificamos con <strong>dmesg</strong></p>
-    </div>
+  <div style="text-align:left; max-width:750px; margin:25px auto;">
+    <div class="box box-red" style="margin:6px 0;"><p><span class="step-num">1</span> Registramos syscall #336 en <strong>syscall_64.tbl</strong></p></div>
+    <div class="box box-blue" style="margin:6px 0;"><p><span class="step-num">2</span> Declaramos prototipo en <strong>syscalls.h</strong></p></div>
+    <div class="box box-green" style="margin:6px 0;"><p><span class="step-num">3</span> Creamos <strong>kernel/mi_syscall.c</strong> con SYSCALL_DEFINE0 + printk</p></div>
+    <div class="box" style="margin:6px 0; border-color:#ffbd2e;"><p><span class="step-num">4</span> Agregamos <strong>mi_syscall.o</strong> al Makefile del kernel</p></div>
+    <div class="box" style="margin:6px 0; border-color:#0f3460;"><p><span class="step-num">5</span> Compilamos kernel, probamos con test_syscall.c, verificamos con <strong>dmesg</strong></p></div>
   </div>
 </div>
 
