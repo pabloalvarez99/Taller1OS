@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller 1 - Parte 1: MultiBoot con FDISK y LILO</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #eee; overflow: hidden; }
+  .slide { display: none; width: 100vw; height: 100vh; padding: 60px 80px; flex-direction: column; justify-content: center; }
+  .slide.active { display: flex; }
+  h1 { font-size: 3em; color: #e94560; margin-bottom: 20px; }
+  h2 { font-size: 2.2em; color: #0f3460; margin-bottom: 25px; }
+  h3 { font-size: 1.6em; color: #e94560; margin-bottom: 15px; }
+  p, li { font-size: 1.3em; line-height: 1.7; }
+  ul { margin-left: 30px; }
+  li { margin-bottom: 10px; }
+  .terminal { background: #0d0d0d; border: 2px solid #333; border-radius: 8px; padding: 20px 25px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.95em; line-height: 1.6; margin: 15px 0; overflow-x: auto; white-space: pre; color: #0f0; max-height: 65vh; overflow-y: auto; }
+  .terminal .prompt { color: #0f0; }
+  .terminal .cmd { color: #fff; }
+  .terminal .output { color: #ccc; }
+  .terminal .highlight { color: #ff0; font-weight: bold; }
+  .terminal .comment { color: #888; }
+  .terminal-header { background: #333; padding: 8px 15px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px; }
+  .terminal-header .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .terminal-header .dot.red { background: #ff5f56; }
+  .terminal-header .dot.yellow { background: #ffbd2e; }
+  .terminal-header .dot.green { background: #27c93f; }
+  .terminal-header span { color: #aaa; margin-left: 10px; font-size: 0.9em; }
+  .terminal.with-header { border-radius: 0 0 8px 8px; margin-top: 0; }
+  .slide-title { background: linear-gradient(135deg, #0f3460, #16213e); }
+  .slide-title h1 { font-size: 3.5em; color: #e94560; text-align: center; }
+  .slide-title p { text-align: center; font-size: 1.5em; color: #a0a0cc; margin-top: 10px; }
+  .slide-content { background: linear-gradient(135deg, #16213e, #1a1a2e); }
+  .two-col { display: flex; gap: 40px; margin-top: 20px; }
+  .two-col > div { flex: 1; }
+  .box { background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; padding: 20px; margin: 10px 0; }
+  .box-blue { border-color: #0f3460; background: rgba(15,52,96,0.2); }
+  .box-red { border-color: #e94560; background: rgba(233,69,96,0.1); }
+  .box-green { border-color: #27c93f; background: rgba(39,201,63,0.1); }
+  .diagram { display: flex; align-items: center; justify-content: center; margin: 20px 0; }
+  .partition { padding: 15px 10px; text-align: center; border: 2px solid; min-width: 120px; font-size: 0.9em; border-radius: 5px; }
+  .partition.primary { border-color: #e94560; background: rgba(233,69,96,0.2); }
+  .partition.extended { border-color: #ffbd2e; background: rgba(255,189,46,0.1); }
+  .partition.logical { border-color: #27c93f; background: rgba(39,201,63,0.15); }
+  .partition.swap { border-color: #00b4d8; background: rgba(0,180,216,0.15); }
+  .arrow { font-size: 1.5em; margin: 0 5px; color: #666; }
+  .nav { position: fixed; bottom: 20px; right: 30px; display: flex; gap: 10px; z-index: 100; }
+  .nav button { background: #e94560; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; }
+  .nav button:hover { background: #c73550; }
+  .counter { position: fixed; bottom: 25px; left: 30px; color: #666; font-size: 1em; }
+  .label { font-size: 0.85em; color: #aaa; margin-top: 5px; }
+  .important { color: #e94560; font-weight: bold; }
+  .config-file { background: #1e1e1e; border: 1px solid #444; border-radius: 5px; padding: 15px; font-family: monospace; font-size: 1em; line-height: 1.6; color: #d4d4d4; margin: 10px 0; }
+  .config-file .key { color: #569cd6; }
+  .config-file .val { color: #ce9178; }
+  .config-file .cmt { color: #6a9955; }
+  table { border-collapse: collapse; margin: 15px 0; width: 100%; }
+  th, td { border: 1px solid #444; padding: 12px 15px; text-align: left; }
+  th { background: #0f3460; color: #fff; }
+  td { background: rgba(255,255,255,0.03); }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 0.8em; font-weight: bold; margin: 3px; }
+  .badge-linux { background: #e94560; color: white; }
+  .badge-win { background: #0078d4; color: white; }
+  .badge-slack { background: #4a154b; color: white; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Portada -->
+<div class="slide slide-title active" id="s1">
+  <h1>Taller N&deg;1 - Parte 1</h1>
+  <p>MultiBoot: Slackware + Windows XP + Ubuntu</p>
+  <p style="color:#666; font-size:1.1em; margin-top:30px;">Sistemas Operativos &mdash; UCN</p>
+  <p style="color:#555; font-size:0.9em; margin-top:10px;">Profesor: cmanzano@ucn.cl</p>
+</div>
+
+<!-- SLIDE 2: Objetivo -->
+<div class="slide slide-content" id="s2">
+  <h2 style="color:#e94560;">Objetivo General</h2>
+  <p style="font-size:1.4em; margin-bottom:30px;">Instalar y configurar <span class="important">Linux Slackware</span> junto a otros dos sistemas operativos en un ambiente <span class="important">MultiBoot</span> en VirtualBox.</p>
+  <div class="two-col">
+    <div class="box box-blue">
+      <h3>Sistemas Operativos</h3>
+      <ul>
+        <li><span class="badge badge-slack">Slackware Linux</span></li>
+        <li><span class="badge badge-win">Windows XP</span></li>
+        <li><span class="badge badge-linux">Ubuntu Desktop</span></li>
+      </ul>
+    </div>
+    <div class="box box-red">
+      <h3>Herramientas Clave</h3>
+      <ul>
+        <li><strong>FDISK</strong> &mdash; Particionado de disco</li>
+        <li><strong>LILO</strong> &mdash; Gestor de arranque</li>
+        <li><strong>VirtualBox</strong> &mdash; Maquina Virtual</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: Esquema de particiones -->
+<div class="slide slide-content" id="s3">
+  <h2 style="color:#e94560;">2.1 Estructura de Particiones</h2>
+  <p>Disco duro de 40 GB particionado con <strong>FDISK</strong>:</p>
+  <div class="diagram" style="flex-wrap: wrap; gap: 10px; margin: 25px 0;">
+    <div class="partition primary">
+      <strong>sda1</strong><br>NTFS<br>10 GB<br><span class="label">Windows XP</span>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="partition primary">
+      <strong>sda2</strong><br>ext4<br>10 GB<br><span class="label">Slackware /</span>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="partition primary">
+      <strong>sda3</strong><br>ext4<br>15 GB<br><span class="label">Ubuntu /</span>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="partition swap">
+      <strong>sda4</strong><br>swap<br>2 GB<br><span class="label">Swap Linux</span>
+    </div>
+  </div>
+  <div class="box box-blue" style="margin-top:15px;">
+    <p><strong>Nota:</strong> Maximo 4 particiones primarias en MBR. Swap compartida entre ambos Linux.</p>
+  </div>
+</div>
+
+<!-- SLIDE 4: Comando FDISK -->
+<div class="slide slide-content" id="s4">
+  <h2 style="color:#e94560;">2.1 Usando FDISK para particionar</h2>
+  <div class="terminal-header">
+    <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+    <span>root@slackware: fdisk /dev/sda</span>
+  </div>
+  <div class="terminal with-header"><span class="prompt">root@slackware:~# </span><span class="cmd">fdisk /dev/sda</span>
+
+<span class="output">Welcome to fdisk (util-linux 2.37).
+Changes will remain in memory only, until you decide to write them.
+
+Command (m for help): </span><span class="cmd">n</span>          <span class="comment"># Nueva particion</span>
+<span class="output">Partition type:
+   p   primary (0 primary, 0 extended, 4 free)
+   e   extended
+Select (default p): </span><span class="cmd">p</span>
+<span class="output">Partition number (1-4, default 1): </span><span class="cmd">1</span>
+<span class="output">First sector (2048-83886079, default 2048): </span><span class="cmd">[Enter]</span>
+<span class="output">Last sector: </span><span class="cmd">+10G</span>          <span class="comment"># 10 GB para Windows XP</span>
+
+<span class="output">Command (m for help): </span><span class="cmd">t</span>          <span class="comment"># Cambiar tipo</span>
+<span class="output">Hex code: </span><span class="cmd">7</span>              <span class="comment"># NTFS para Windows</span>
+
+<span class="output">Command (m for help): </span><span class="cmd">n</span>          <span class="comment"># Particion 2: Slackware</span>
+<span class="output">Partition number: </span><span class="cmd">2</span>
+<span class="output">Last sector: </span><span class="cmd">+10G</span>          <span class="comment"># 10 GB para Slackware</span>
+
+<span class="output">Command (m for help): </span><span class="cmd">n</span>          <span class="comment"># Particion 3: Ubuntu</span>
+<span class="output">Partition number: </span><span class="cmd">3</span>
+<span class="output">Last sector: </span><span class="cmd">+15G</span>          <span class="comment"># 15 GB para Ubuntu</span>
+
+<span class="output">Command (m for help): </span><span class="cmd">n</span>          <span class="comment"># Particion 4: Swap</span>
+<span class="output">Partition number: </span><span class="cmd">4</span>
+<span class="output">Last sector: </span><span class="cmd">[Enter]</span>      <span class="comment"># Resto del disco ~2GB</span>
+
+<span class="output">Command (m for help): </span><span class="cmd">t</span>
+<span class="output">Partition number: </span><span class="cmd">4</span>
+<span class="output">Hex code: </span><span class="cmd">82</span>             <span class="comment"># Linux Swap</span>
+
+<span class="output">Command (m for help): </span><span class="cmd">w</span>          <span class="highlight"># ESCRIBIR cambios al disco</span>
+<span class="output">The partition table has been altered.
+Syncing disks.</span></div>
+</div>
+
+<!-- SLIDE 5: Verificacion FDISK -->
+<div class="slide slide-content" id="s5">
+  <h2 style="color:#e94560;">2.1 Verificar particiones con fdisk -l</h2>
+  <div class="terminal-header">
+    <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+    <span>root@slackware: fdisk -l</span>
+  </div>
+  <div class="terminal with-header"><span class="prompt">root@slackware:~# </span><span class="cmd">fdisk -l /dev/sda</span>
+
+<span class="output">Disk /dev/sda: 40 GiB, 42949672960 bytes, 83886080 sectors
+
+Device     Boot   Start      End  Sectors  Size Id Type
+</span><span class="highlight">/dev/sda1          2048 20973567 20971520   10G  7 HPFS/NTFS/exFAT
+/dev/sda2      20973568 41945087 20971520   10G 83 Linux
+/dev/sda3      41945088 73400319 31455232   15G 83 Linux
+/dev/sda4      73400320 83886079 10485760    5G 82 Linux swap</span></div>
+  <div class="box box-green" style="margin-top:15px;">
+    <p><strong>Resultado:</strong> 4 particiones primarias creadas correctamente.</p>
+    <ul>
+      <li>sda1 (NTFS) &rarr; Windows XP</li>
+      <li>sda2 (ext4) &rarr; Slackware Linux</li>
+      <li>sda3 (ext4) &rarr; Ubuntu Desktop</li>
+      <li>sda4 (swap) &rarr; Swap compartida</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SLIDE 6: Orden de instalacion -->
+<div class="slide slide-content" id="s6">
+  <h2 style="color:#e94560;">Orden de Instalacion de los S.O.</h2>
+  <div class="two-col">
+    <div>
+      <div class="box box-blue" style="margin-bottom:15px;">
+        <h3>Paso 1: Windows XP</h3>
+        <p>Instalar primero en <strong>/dev/sda1</strong> (NTFS)</p>
+        <p class="label">Windows siempre debe instalarse primero porque sobreescribe el MBR.</p>
+      </div>
+      <div class="box box-red" style="margin-bottom:15px;">
+        <h3>Paso 2: Linux Slackware</h3>
+        <p>Instalar en <strong>/dev/sda2</strong> (ext4)</p>
+        <p class="label">Instalar LILO en el MBR (/dev/sda) durante la instalacion.</p>
+      </div>
+      <div class="box box-green">
+        <h3>Paso 3: Ubuntu Desktop</h3>
+        <p>Instalar en <strong>/dev/sda3</strong> (ext4)</p>
+        <p class="label">NO instalar GRUB en el MBR. Instalar en la particion (/dev/sda3).</p>
+      </div>
+    </div>
+    <div>
+      <div class="box" style="background:rgba(233,69,96,0.1); border-color:#e94560;">
+        <h3 style="color:#e94560;">Importante</h3>
+        <ul>
+          <li>Windows XP <strong>siempre primero</strong></li>
+          <li>Slackware instala LILO en <strong>MBR</strong></li>
+          <li>Ubuntu <strong>NO</strong> toca el MBR</li>
+          <li>LILO sera el gestor principal</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: Configuracion LILO -->
+<div class="slide slide-content" id="s7">
+  <h2 style="color:#e94560;">2.2 Configuracion de LILO</h2>
+  <p>Archivo: <strong>/etc/lilo.conf</strong> en Slackware</p>
+  <div class="config-file" style="font-size:0.95em;">
+<span class="cmt"># /etc/lilo.conf - Configuracion del gestor de arranque LILO</span>
+
+<span class="key">boot</span> = <span class="val">/dev/sda</span>          <span class="cmt"># Instalar LILO en el MBR</span>
+<span class="key">prompt</span>                      <span class="cmt"># Mostrar menu al arrancar</span>
+<span class="key">timeout</span> = <span class="val">100</span>             <span class="cmt"># 10 segundos de espera</span>
+<span class="key">vga</span> = <span class="val">normal</span>              <span class="cmt"># Modo de video</span>
+
+<span class="cmt"># ---- Slackware Linux ----</span>
+<span class="key">image</span> = <span class="val">/boot/vmlinuz</span>
+    <span class="key">root</span> = <span class="val">/dev/sda2</span>
+    <span class="key">label</span> = <span class="val">Slackware</span>
+    <span class="key">read-only</span>
+
+<span class="cmt"># ---- Windows XP ----</span>
+<span class="key">other</span> = <span class="val">/dev/sda1</span>
+    <span class="key">label</span> = <span class="val">WindowsXP</span>
+    <span class="key">table</span> = <span class="val">/dev/sda</span>
+
+<span class="cmt"># ---- Ubuntu Desktop ----</span>
+<span class="key">image</span> = <span class="val">/boot/vmlinuz-ubuntu</span>
+    <span class="key">root</span> = <span class="val">/dev/sda3</span>
+    <span class="key">label</span> = <span class="val">Ubuntu</span>
+    <span class="key">read-only</span>
+  </div>
+</div>
+
+<!-- SLIDE 8: Aplicar LILO -->
+<div class="slide slide-content" id="s8">
+  <h2 style="color:#e94560;">2.2 Aplicar configuracion LILO</h2>
+  <div class="terminal-header">
+    <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+    <span>root@slackware: lilo</span>
+  </div>
+  <div class="terminal with-header"><span class="prompt">root@slackware:~# </span><span class="cmd">lilo</span>
+
+<span class="output">Added Slackware *
+Added WindowsXP
+Added Ubuntu
+The Master boot record of /dev/sda has been updated.</span>
+
+<span class="prompt">root@slackware:~# </span><span class="cmd">lilo -q</span>     <span class="comment"># Verificar entradas</span>
+
+<span class="output">Slackware  *
+WindowsXP
+Ubuntu</span>
+
+<span class="highlight">El asterisco (*) indica el sistema operativo por defecto.</span></div>
+  <div class="box box-green" style="margin-top:15px;">
+    <p><strong>Cada vez que se modifica /etc/lilo.conf</strong> se debe ejecutar el comando <code>lilo</code> para aplicar cambios al MBR.</p>
+  </div>
+</div>
+
+<!-- SLIDE 9: Menu de arranque LILO -->
+<div class="slide slide-content" id="s9">
+  <h2 style="color:#e94560;">2.3 - 2.4 Menu de Arranque MultiBoot</h2>
+  <p>Al iniciar la maquina virtual, LILO muestra:</p>
+  <div class="terminal" style="text-align:center; font-size:1.4em; padding:40px; background:#000; color:#fff;">
+<span style="color:#0f0;">LILO Boot Menu</span>
+<span style="color:#ccc;">=============================</span>
+
+  <span class="highlight">&gt; Slackware</span>       <span style="color:#888;">(Linux Slackware)</span>
+    WindowsXP        <span style="color:#888;">(Windows XP Professional)</span>
+    Ubuntu           <span style="color:#888;">(Ubuntu Desktop)</span>
+
+<span style="color:#ccc;">=============================</span>
+<span style="color:#888;">Use arrow keys to select, Enter to boot</span>
+<span style="color:#888;">Auto-boot in 10 seconds...</span>
+  </div>
+  <div class="two-col" style="margin-top:15px;">
+    <div class="box box-blue">
+      <p><strong>Linux boot:</strong> Seleccionar Slackware o Ubuntu &rarr; Carga kernel Linux directo</p>
+    </div>
+    <div class="box box-red">
+      <p><strong>Windows boot:</strong> Seleccionar WindowsXP &rarr; LILO transfiere control al bootloader de Windows en sda1</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: LILO vs GRUB -->
+<div class="slide slide-content" id="s10">
+  <h2 style="color:#e94560;">LILO vs GRUB - Por que LILO?</h2>
+  <table>
+    <tr><th>Caracteristica</th><th>LILO</th><th>GRUB</th></tr>
+    <tr><td>Configuracion</td><td>/etc/lilo.conf</td><td>/boot/grub/grub.cfg</td></tr>
+    <tr><td>Aplicar cambios</td><td>Ejecutar <code>lilo</code></td><td>Automatico</td></tr>
+    <tr><td>Ubicacion</td><td>MBR o particion</td><td>MBR o particion</td></tr>
+    <tr><td>Interfaz</td><td>Texto simple</td><td>Menu grafico</td></tr>
+    <tr><td>Requiere</td><td>Re-ejecutar tras cambios</td><td>Auto-detecta</td></tr>
+  </table>
+  <div class="box box-red" style="margin-top:15px;">
+    <p><strong>En este taller usamos LILO</strong> porque es el gestor nativo de Slackware y el enunciado lo requiere explicitamente. LILO escribe directamente al MBR, por lo que cada cambio en la configuracion requiere re-ejecutar el comando <code>lilo</code>.</p>
+  </div>
+</div>
+
+<!-- SLIDE 11: Resumen -->
+<div class="slide slide-title" id="s11">
+  <h1>Resumen Parte 1</h1>
+  <div style="text-align:left; max-width:700px; margin:30px auto;">
+    <div class="box box-green" style="margin:10px 0;">
+      <p>1. Creamos 4 particiones con <strong>FDISK</strong></p>
+    </div>
+    <div class="box box-blue" style="margin:10px 0;">
+      <p>2. Instalamos Windows XP, Slackware, Ubuntu (en ese orden)</p>
+    </div>
+    <div class="box box-red" style="margin:10px 0;">
+      <p>3. Configuramos <strong>LILO</strong> en /etc/lilo.conf</p>
+    </div>
+    <div class="box" style="margin:10px 0; border-color:#27c93f;">
+      <p>4. MultiBoot funcionando con 3 sistemas operativos</p>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button onclick="prev()">&larr; Anterior</button>
+  <button onclick="next()">Siguiente &rarr;</button>
+</div>
+<div class="counter" id="counter"></div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+function show(n) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(n, slides.length - 1));
+  slides[current].classList.add('active');
+  document.getElementById('counter').textContent = (current+1) + ' / ' + slides.length;
+}
+function next() { show(current + 1); }
+function prev() { show(current - 1); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') next();
+  if (e.key === 'ArrowLeft') prev();
+});
+show(0);
+</script>
+</body>
+</html>
